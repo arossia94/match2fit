@@ -380,7 +380,7 @@ With[{sol = runSMCouplings[
               gp -> Subscript[g1, SM],
               gs -> Subscript[g3, SM],
               \[Lambda] -> 2*\[Lambda]\[Phi],
-              m2 -> -vSM^2*\[Lambda]\[Phi],
+              m2 -> vSM^2*\[Lambda]\[Phi],  (* DsixTools convention: m2>0. Opposite sign to muH^2 in matchmakereft. *)
               Gu[1,1]->mSM[u]*Sqrt[2]/vSM,
               Gu[2,2]->mSM[c]*Sqrt[2]/vSM,
               Gu[3,3]->mSM[t]*Sqrt[2]/vSM,
@@ -410,7 +410,7 @@ With[{sol = runSMCouplings[
        Symbol[SymbolName[yd]][a_,b_] -> If[a==3&&b==3, sol[Gd[3,3]], y[d][a,b]],
        Symbol[SymbolName[yl]][a_,b_] -> If[a==3&&b==3, sol[Ge[3,3]], y[e][a,b]],
        Symbol[SymbolName[lam]] -> sol[\[Lambda]]/2,
-       Symbol[SymbolName[muH]] -> I*Sqrt[sol[m2]]}
+       Symbol[SymbolName[muH]] -> I*Sqrt[sol[m2]]}  (* Back to the matchmakereft convention: muH^2=-m2<0. *)
     ]
 
 
