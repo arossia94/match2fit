@@ -30,7 +30,7 @@ ToLoopOrderSMEFT[n_]:={hbar^i_./;i>n->0,hbar->1}
 BuildRGEs[theory_]:=Block[{},
 If[theory=="SM",
 RGEsSM=\[Beta]SM/@SMParam/.ToLoopOrder[SMEFTLoopOrder]//Chop;
-RGEsSMt=If[FileExistsQ[DsixToolsDir<>"RGEsSM.mx"],Import[DsixToolsDir<>"RGEsSM.mx"],Import[DsixToolsDir<>"RGEsSM.m"]]/.ToLoopOrder[SMEFTLoopOrder]//Chop;
+RGEsSMt=If[FileExistsQ[DsixToolsDir<>"RGEsSM.mx"],Import[DsixToolsDir<>"RGEsSM.mx"],Import[DsixToolsDir<>"RGEsSM.m"]]//Chop; (* match2fit: LoopParameter is kept here; runSMCouplings truncates to the requested loop order *)
 ];
 
 ];

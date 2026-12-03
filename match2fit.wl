@@ -371,7 +371,7 @@ runSMCouplings[initAssoc_Association, tStart_?NumericQ, tEnd_] :=
     loopOrder    = $loopLevelSMRGE;
     filteredEqs  = RGEsSMt /. ToLoopOrder[loopOrder];  (* RGEsSMt built by BuildRGEs["SM"] *)
     inputDispatch = Dispatch[Normal[initAssoc]];
-    sol          = SMRunRGEs[inputDispatch, tStart, tEnd];
+    sol          = Block[{RGEsSMt = filteredEqs}, SMRunRGEs[inputDispatch, tStart, tEnd]];  (* solve the equations truncated to the requested loop order *)
     Association[# -> (# @@ {Log10[10^3 Symbol[SymbolName[\[Mu]]]]} /. sol) & /@ Keys[initAssoc]]
   ]
 smCoupsAtMatchingMu:=
