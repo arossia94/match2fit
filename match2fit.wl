@@ -407,8 +407,11 @@ With[{sol = runSMCouplings[
        Symbol[SymbolName[g2]] -> sol[g],
        Symbol[SymbolName[g3]] -> sol[gs],
        Symbol[SymbolName[yu]][a_,b_] -> If[a==3&&b==3, sol[Gu[3,3]], y[u][a,b]],
+       Symbol[SymbolName[yubar]][a_,b_] -> Conjugate[If[a==3&&b==3, sol[Gu[3,3]], y[u][a,b]]],
        Symbol[SymbolName[yd]][a_,b_] -> If[a==3&&b==3, sol[Gd[3,3]], y[d][a,b]],
+       Symbol[SymbolName[ydbar]][a_,b_] -> Conjugate[If[a==3&&b==3, sol[Gd[3,3]], y[d][a,b]]],
        Symbol[SymbolName[yl]][a_,b_] -> If[a==3&&b==3, sol[Ge[3,3]], y[e][a,b]],
+       Symbol[SymbolName[ylbar]][a_,b_] -> Conjugate[If[a==3&&b==3, sol[Ge[3,3]], y[e][a,b]]],
        Symbol[SymbolName[lam]] -> sol[\[Lambda]]/2,
        Symbol[SymbolName[muH]] -> I*Sqrt[sol[m2]]}  (* Back to the matchmakereft convention: muH^2=-m2<0. *)
     ]
