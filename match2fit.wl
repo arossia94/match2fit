@@ -357,7 +357,7 @@ Print["Input not allowed. Only allowed modes: \"None\", \"leadinglog\", \"integr
 (* SM parameter heads, in the same order as DsixTools *)
 SMParam = {g,gp,gs,\[Lambda],m2,Gu[1,1],Gu[1,2],Gu[1,3],Gu[2,1],Gu[2,2],Gu[2,3],Gu[3,1],Gu[3,2],Gu[3,3],Gd[1,1],Gd[1,2],Gd[1,3],Gd[2,1],Gd[2,2],Gd[2,3],Gd[3,1],Gd[3,2],Gd[3,3],Ge[1,1],Ge[1,2],Ge[1,3],Ge[2,1],Ge[2,2],Ge[2,3],Ge[3,1],Ge[3,2],Ge[3,3],\[Theta],\[Theta]p,\[Theta]s};
 Block[{DsixToolsDir},
-  DsixToolsDir   = DirectoryName[$InputFileName] <> "src\\";
+  DsixToolsDir   = FileNameJoin[{DirectoryName[$InputFileName], "src"}] <> $PathnameSeparator;
   Get[DsixToolsDir <> "tools.m"];  (* loads ToLoopOrder, SMRunRGEs, BuildRGEs, etc. *)
   BuildRGEs["SM"];                  (* sets RGEsSMt using DsixToolsDir *)
 ];
@@ -506,7 +506,7 @@ Symbol[SymbolName[\[Phi]q1]]][3,3]-Subscript[Symbol[SymbolName[wwC]],Symbol[Symb
 {Symbol[SymbolName[wwC\[Tau]\[CurlyPhi]]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[e\[Phi]]]][3,3]},
 {Symbol[SymbolName[wwC\[Mu]\[CurlyPhi]]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[e\[Phi]]]][2,2]},
 {Symbol[SymbolName[wwCtW]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[uW]]][3,3]},
-{Symbol[SymbolName[wwCtZ]],-Symbol[SymbolName[sW]]*Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[uB]]][3,3]+Symbol[SymbolName[cW]]*Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[uB]]][3,3]},
+{Symbol[SymbolName[wwCtZ]],-Symbol[SymbolName[sW]]*Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[uB]]][3,3]+Symbol[SymbolName[cW]]*Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[uW]]][3,3]},
 {Symbol[SymbolName[wwC\[CurlyPhi]]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[\[Phi]]]]},
 {Symbol[SymbolName[wwCQe]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[qe]]][3,3,1,1]},
 {Symbol[SymbolName[wwCQl31]],Subscript[Symbol[SymbolName[wwC]],Symbol[SymbolName[lq3]]][1,1,3,3]},
@@ -1809,7 +1809,7 @@ Options[modelToUVscanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollect
 modelToUVscanCard[directory_,model_,mass_,looplevel_,OptionsPattern[]]:=Block[{direct},
 matcher[directory,model,looplevel,"QGRAFPath"->OptionValue["QGRAFPath"]];
 If[Characters[directory][[-1]]!="/",direct=directory<>"/",direct=directory];
-dictPrinterUVcoup[direct<>model<>"_MM/MatchingResult.dat",mass,looplevel,parametersList[directory,"T1"],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,ToString[Not[DuplicateFreeQ[Flatten[{mass}]]]],OptionValue["OutputFormat"]];]
+dictPrinterUVcoup[direct<>model<>"_MM/MatchingResult.dat",mass,looplevel,parametersList[directory,model],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,ToString[Not[DuplicateFreeQ[Flatten[{mass}]]]],OptionValue["OutputFormat"]];]
 
 
 Options[modelToMasScanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","OutputFormat"->"Universal","DegenerateMasses"->"True","QGRAFPath"->"","MaxMass"->None};
