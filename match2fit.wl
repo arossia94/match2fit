@@ -320,6 +320,12 @@ $integLevelSMRGE="None";
 $loopLevelSMRGE=0;
 SetAttributes[$integLevelSMRGE,{Protected}];
 SetAttributes[$loopLevelSMRGE,{Protected}];
+(* --- Highest scale (in TeV) up to which the SM RGEs are solved. --- *)
+$maxScaleSMRGE=500;
+SetAttributes[$maxScaleSMRGE,{Protected}];
+(* --- Warn the user if the matching scale (in TeV) is above the highest scale of the SM RGE solution. --- *)
+warnScaleSMRGE[scale_]:=If[$integLevelSMRGE=!="None"&&$loopLevelSMRGE>0&&TrueQ[scale>$maxScaleSMRGE],
+Print["WARNING: the matching scale, "<>ToString[N[scale]]<>" TeV, is above "<>ToString[$maxScaleSMRGE]<>" TeV, the highest scale of the SM RGE solution. The SM parameters are evaluated at "<>ToString[$maxScaleSMRGE]<>" TeV instead."]];
 (* --- Functions to check current settings. --- *)
 statusSMRGE[]:=$loopLevelSMRGE;
 integrationSMRGE[]:=$integLevelSMRGE;
@@ -372,7 +378,8 @@ runSMCouplings[initAssoc_Association, tStart_?NumericQ, tEnd_] :=
     filteredEqs  = RGEsSMt /. ToLoopOrder[loopOrder];  (* RGEsSMt built by BuildRGEs["SM"] *)
     inputDispatch = Dispatch[Normal[initAssoc]];
     sol          = Block[{RGEsSMt = filteredEqs}, SMRunRGEs[inputDispatch, tStart, tEnd]];  (* solve the equations truncated to the requested loop order *)
-    Association[# -> (# @@ {Log10[10^3 Symbol[SymbolName[\[Mu]]]]} /. sol) & /@ Keys[initAssoc]]
+    (* Above tEnd the solution at tEnd is used instead of extrapolating. Only the argument of the running is capped, the matching logs keep the true \[Mu]. *)
+    Association[# -> (# @@ {Min[Log10[10^3 Symbol[SymbolName[\[Mu]]]], tEnd]} /. sol) & /@ Keys[initAssoc]]
   ]
 smCoupsAtMatchingMu:=
 With[{sol = runSMCouplings[
@@ -401,7 +408,7 @@ With[{sol = runSMCouplings[
               Ge[3,1]->0,Ge[3,2]->0,
               \[Theta]->0,\[Theta]p->0,\[Theta]s->0|>,
             Log10[mSM[Z]*10^3],          (* tStart \[TildeTilde] 1.96 *)
-            Log10[10^3*500]]  (* tEnd   = Log10[500 TeV / GeV], as an upper bound on the matching scale *)
+            Log10[10^3*$maxScaleSMRGE]]  (* tEnd   = Log10[500 TeV / GeV], as an upper bound on the matching scale *)
           },
       {Symbol[SymbolName[g1]] -> sol[gp],
        Symbol[SymbolName[g2]] -> sol[g],
@@ -1352,6 +1359,8 @@ dictPrinterUVcoup[matchResFile_,mass_,looplevel_,varsUVinp_:{},flaUVassum_:{},co
 Block[{indFree,massString,dicTotal,dicInvar,dataSubsets,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,invarsUV,sumTerm,inverRelUV,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,termList,ind2,ind3,indAux},
 (*Load the dictionary with matching results*)
 preVarsUV=parametersListFromMatchingResult[matchResFile,looplevel][[1]];
+(*Warn once per card if the matching scale is above the highest scale of the SM RGE solution. *)
+warnScaleSMRGE[Min[mass]];
 If[degenMass=="True",
 {dicTotal,massString,massReemp}=massHandlerCusto[matchResFile,mass,looplevel,flaUVassum];
 ,
@@ -1496,6 +1505,7 @@ Print["WARNING: mass-scan cards cannot track the matching scale to the scanned m
 If[statusSMRGE[]>0,
 Print["WARNING: the SM couplings evolved via the SM RGEs are evaluated once at \[Mu]="<>ToString[maxMass]<>" (the \"MaxMass\" value) for the entire mass scan, not at the scanned mass itself. This is an approximation that can be poor for wide scan ranges or wherever the scanned mass is far below "<>ToString[maxMass]<>"."];
 ];
+warnScaleSMRGE[maxMass];
 {dicTotal,massString,massReemp}=massHandler[matchResFile,maxMass,looplevel,flaUVassum];
 ];
 (*/// Resolve \[Mu] to its placeholder value and force any SM coupling evolved via the SM RGEs (an InterpolatingFunction of \[Mu]) to evaluate to a plain number. This must happen before the logs are zeroed below, otherwise the log implicit in the \[Mu]-dependence of the running is wiped out together with the matching logs, turning the running couplings into 0/0. The heavy masses are deliberately left symbolic, since they are the mass-scan variable. ///*)

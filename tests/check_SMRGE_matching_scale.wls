@@ -29,7 +29,7 @@
     1. Units and boundary behaviour of the running (TeV <-> GeV, Log10 conventions)
     2. Matching-scale plumbing: does massHandler substitute \[Mu] -> matching scale?
     3. End to end: the RGEs-on dictionary has the same free symbols as RGEs-off
-    4. Matching scale vs. the endpoint the RGEs were actually integrated to
+    4. Above the endpoint of the RGEs: running frozen at the endpoint + warning
     5. Do setSMRGELoop / setSMRGEintegration actually change the running?
     6. Mass-scan cards (dictPrinterUVmass): no Indeterminate leaks into the card
 
@@ -273,7 +273,7 @@ Do[
 
 section["4. Matching scale vs. the endpoint the RGEs were integrated to"];
 
-Module[{rep, ifs, domain, tMax, muMaxTeV, heavy, g3Heavy, g3AtMax},
+Module[{rep, ifs, domain, tMax, muMaxTeV, heavy, g3Heavy, g3AtMax, warnings, log},
   rep = replaceSMparamsMatchMakerEFT;
   ifs = interpFunctionsIn[rep];
 
@@ -291,13 +291,27 @@ Module[{rep, ifs, domain, tMax, muMaxTeV, heavy, g3Heavy, g3AtMax},
     g3Heavy = Quiet@smCouplingAt["g3", heavy];
     g3AtMax = Quiet@smCouplingAt["g3", muMaxTeV];
 
-    report[4, "a matching scale above the endpoint is rejected rather than extrapolated",
-           !NumericQ[g3Heavy],
-           "\[Mu] = " <> ToString[heavy] <> " TeV (above the " <> ToString[muMaxTeV] <>
-           " TeV endpoint) gives g3 = " <> ToString[g3Heavy] <>
-           ", vs g3 = " <> ToString[g3AtMax] <> " at the endpoint;\n          " <>
-           "InterpolatingFunction extrapolates instead of failing, so a heavier "<>
-           "model is matched with silently wrong SM couplings"];
+    report[4, "above the endpoint, the running is frozen at its endpoint value",
+           NumericQ[g3Heavy] && NumericQ[g3AtMax] && relDiff[g3Heavy, g3AtMax] < 10^-8,
+           "\[Mu] = " <> ToString[heavy] <> " TeV gives g3 = " <> ToString[g3Heavy] <>
+           ", vs g3 = " <> ToString[g3AtMax] <> " at the " <> ToString[muMaxTeV] <>
+           " TeV endpoint"];
+
+    (* The warning is printed by the card printers through warnScaleSMRGE. *)
+    warnings[scale_] := Block[{log = {}},
+      Block[{Print = (AppendTo[log, StringJoin[ToString /@ {##}]] &)},
+        match2fit`Private`warnScaleSMRGE[scale]];
+      log];
+    report[4, "a warning is printed above the endpoint, and only there",
+           Length[warnings[heavy]] === 1 && StringContainsQ[First[warnings[heavy]], "WARNING"] &&
+           warnings[match2fit`Private`$maxScaleSMRGE] === {} && warnings[10] === {},
+           ToString[warnings[heavy]]];
+
+    (* Only the running is capped: the matching logs need the true scale. *)
+    report[4, "the matching scale itself is not capped",
+           MemberQ[match2fit`Private`massHandler[
+             "sample_results/MatchingResult_Q1_U.dat", {heavy}, 0, {}][[3]],
+             r_ /; SymbolName[r[[1]]] === "\[Mu]" && r[[2]] === heavy], ""];
   ];
 ];
 
@@ -343,7 +357,7 @@ section["6. Mass-scan cards (dictPrinterUVmass)"];
 (* dictPrinterUVmass itself calls NotebookDirectory[] to pick where to write the
    card, which is $Failed outside the front end, so it cannot be called directly
    from a headless script (same constraint as dictPrinterUVcoup). This mirrors
-   its internal logic exactly (match2fit.wl:1486-1501), in the same spirit as
+   its internal logic exactly (match2fit.wl:1501-1514), in the same spirit as
    massHandler being tested directly in sections 2/3, so that this is a check
    of the real fix rather than of a reimplementation.
 
