@@ -23,10 +23,13 @@ and masses of the UV model and returns a list with them.";
 matchResToUVscanCard::usage = "matchResToUVscanCard[matchResFile,mass,looporder,OptionalArguments] reads the file matchResFile and
 prints the run card for a fit on the UV couplings and the card that defines the corresponding UV invariants. It also takes mandatorily a value for the mass of the UV particles which is applied only 
 when producing the run cards. The looporder argument indicates at which loop level the results must be read. It is inconsequential if the source file contains tree-level results only. The OptionalArguments 
-are \"UVFlavourAssumption\", \"Collection\" and \"Model\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\"}.";
+are \"UVFlavourAssumption\", \"Collection\" and \"Model\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\"}.
+The WCs may contain negative integer powers of the UV couplings (e.g. 1/g^2 in composite Higgs models); they are written as terms with negative exponents. In that case the UV invariants are not computed.
+A WC that is not a sum of integer powers of the UV couplings stops the card with an error.";
 matchResToMasScanCard::usage = "matchResToMasScanCard[matchResFile,UVcoup,looplevel,OptionalArguments] takes the matching results in matchResFile at looplevel order and prints the card required to run a \[Chi]^2 scan as a function of the heavy mass of the model with SMEFiT.
 The optional arguments are \"UVFlavourAssumption\", \"Collection\", \"Model\", \"DegenerateMasses\" (\"True\" by default since mass scans are intended to be along a single mass), \"OutputFormat\" (\"Universal\" by default).
-The SM RGE running is always switched off for mass-scan cards, whatever the setting of setSMRGELoop and setSMRGEintegration. The card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot change with the scanned mass. The global setting is not changed.";
+The SM RGE running is always switched off for mass-scan cards, whatever the setting of setSMRGELoop and setSMRGEintegration. The card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot change with the scanned mass. The global setting is not changed.
+WCs with negative powers of the UV couplings are allowed, as long as UVcoup is not 0.";
 flavourSymChecker::usage = "flavourSymChecker[matchResFile, OptionalArguments] reads the file matchResFile and checks if the matching result fulfils the SMEFiT flavour symmetry. If not, it indicates the first dimension-6 WC for which it found a symmetry violation.
 The optional argument is \"UVFlavourAssumption\", through which one can impose restrictions on the UV couplings and SM yukawas that might lead to a fulfilment of the flavour symmetry. It treats the SM yukawas symbolically with the notation used in the matchResFile."
 flavourSolver::usage = "flavourSolver[matchResFile, OptionalArguments] reads the file matchResFile and solves for the UV couplings and SM yukawas such that the WCs fulfill the SMEFiT flavour symmetry. It returns all the possible solutions it finds. 
@@ -173,17 +176,105 @@ SortBy[Table[{var[[i]],exp[[i]]},{i,1,Length[var]}],(#[[2]])&]];
 findLowestExponent[row_]:=Block[{ret,n},ret=0;n=1;While[ret==0&&n<=1000,If[MemberQ[row,(-1)^(n+1)*Quotient[n+1,2]],ret=(-1)^(n+1)*Quotient[n+1,2],n++]];ret];
 
 
-writeStrBlock[varsUV_][elem_,index_]:=Block[{tab},tab=Table[ToString[CForm[varsUV[[i]]]]<>": ["<>Piecewise[{{StringReplace[ToString[InputForm[elem]],"*^"->"e"],i==1}},"1"]<>","<>ToString[index[[i]]-1]<>"]"<>Piecewise[{{",",i<Length[varsUV]}},""],{i,1,Length[varsUV]}];
+(*/// Number format of the cards. A positive exponent is written with its sign (1.5e+7): PyYAML reads 1.5e7 as a string, not as a float. ///*)
+numToYAML[x_]:=StringReplace[ToString[InputForm[x]],{"*^-"->"e-","*^"->"e+"}];
+(**)
+writeStrBlock[varsUV_][elem_,index_]:=Block[{tab},tab=Table[ToString[CForm[varsUV[[i]]]]<>": ["<>Piecewise[{{numToYAML[elem],i==1}},"1"]<>","<>ToString[index[[i]]-1]<>"]"<>Piecewise[{{",",i<Length[varsUV]}},""],{i,1,Length[varsUV]}];
 "{"<>StringJoin[tab]<>"}"]
 (**)
-writeStrBlockMass[varsUV_][elem_,index_]:=Block[{tab},tab=Table[StringDrop[ToString[CForm[varsUV[[i]]]],3]<>": ["<>Piecewise[{{StringReplace[ToString[InputForm[elem]],"*^"->"e"],i==1}},"1"]<>","<>ToString[-(index[[i]]-1)]<>"]"<>Piecewise[{{",",i<Length[varsUV]}},""],{i,1,Length[varsUV]}];
+writeStrBlockMass[varsUV_][elem_,index_]:=Block[{tab},tab=Table[StringDrop[ToString[CForm[varsUV[[i]]]],3]<>": ["<>Piecewise[{{numToYAML[elem],i==1}},"1"]<>","<>ToString[-(index[[i]]-1)]<>"]"<>Piecewise[{{",",i<Length[varsUV]}},""],{i,1,Length[varsUV]}];
 "{"<>StringJoin[tab]<>"}"]
 (**)
-writeTabBlock[varsUV_][elem_,index_]:=Block[{tab},tab=Table[{ToString[CForm[varsUV[[i]]]],Piecewise[{{StringReplace[ToString[InputForm[elem]],"*^"->"e"],i==1}},"1"],ToString[index[[i]]-1]},{i,1,Length[varsUV]}];
-tab]
+(*/// Writes the constrain entries of one WC in a SMEFiT run card. terms is the output of laurentTermList (or wcTermList): {{coefficient,{power of vars[[1]],...}},...}.
+names are the names printed for vars, and the printed power is expSign times the power of vars (expSign=-1 for the inverse masses of the mass scans).
+Each term lists only the parameters that appear in it, and the first of them carries the numerical coefficient. A constant term is written with the first parameter at power 0.
+SMEFiT single-parameter fits keep a term only if the fitted parameter appears in it, so a parameter at power 0 must not be written in a term that contains others. ///*)
+writeSMEFiTconstrain[str_,names_,terms_,expSign_]:=Scan[Function[term,Block[{powers,present},
+powers=expSign*term[[2]];
+present=Flatten[Position[powers,_?(#!=0&),{1},Heads->False]];
+If[present==={},present={1}];
+WriteLine[str,"    - "<>names[[present[[1]]]]<>":"];
+WriteLine[str,"      - "<>numToYAML[term[[1]]]];
+WriteLine[str,"      - "<>ToString[powers[[present[[1]]]]]];
+Do[WriteLine[str,"      "<>names[[k]]<>":"];
+WriteLine[str,"      - 1"];
+WriteLine[str,"      - "<>ToString[powers[[k]]]],{k,Rest[present]}];
+]],terms];
 (**)
-writeTabBlockMass[varsUV_][elem_,index_]:=Block[{tab},tab=Table[{StringDrop[ToString[CForm[varsUV[[i]]]],3],Piecewise[{{StringReplace[ToString[InputForm[elem]],"*^"->"e"],i==1}},"1"],ToString[-(index[[i]]-1)]},{i,1,Length[varsUV]}];
-tab]
+(*/// Coefficient list of a Laurent polynomial in vars, i.e. a polynomial that may also carry negative powers of vars, as the composite Higgs models do with 1/gSt^2.
+It returns {coeffs,shift}, or $Failed after printing the reason. coeffs is CoefficientList[expr*Product[vars[[k]]^-shift[[k]]],vars], so the entry at position {i1,i2,...}
+multiplies Product[vars[[k]]^(ik-1+shift[[k]])]. shift[[k]] is the lowest power of vars[[k]] when it is negative, and 0 otherwise.
+Without negative powers shift is all zeros and coeffs is exactly CoefficientList[expr,vars], so the cards of those models are unchanged.
+CoefficientList alone silently returns wrong coefficients for negative powers or for expressions that are not polynomials, so both cases are checked here:
+the expression must be a Laurent polynomial in vars, and the decomposition must give back the expression. label names the expression in the messages. ///*)
+laurentCoefficientList[expr_,vars_,label_:""]:=Block[{shift,shifted,coeffs,recon,resid,scale},
+shift=ConstantArray[0,Length[vars]];
+If[FreeQ[expr,Power[Alternatives@@vars,_?Negative]],
+shifted=expr,
+shifted=Expand[expr];
+shift=Min[0,#]&/@Exponent[shifted,vars,Min];
+shifted=Expand[shifted*Times@@(vars^(-shift))];
+];
+If[!PolynomialQ[shifted,vars],
+Print["ERROR: "<>label<>" = "<>ToString[InputForm[expr]]<>" is not a sum of (possibly negative) integer powers of "<>ToString[vars]<>", so it can't be written in the card."];
+Return[$Failed]];
+coeffs=CoefficientList[shifted,vars];
+(*/// Check that the decomposition gives back the expression, up to rounding of the floating-point numbers. ///*)
+recon=Total[Flatten[{MapIndexed[#1*Times@@(vars^(#2-1+shift))&,coeffs,{Length[vars]}]}]];
+resid=Expand[expr-recon];
+If[resid=!=0,
+scale=Max[Join[{0},Abs[N[Flatten[{coeffs}]]]]];
+resid=Chop[N[resid],If[scale>0,10^-10*scale,10^-300]];
+If[!(resid===0||(NumericQ[resid]&&resid==0)),
+Print["ERROR: the decomposition of "<>label<>" in powers of "<>ToString[vars]<>" doesn't give it back. Difference: "<>ToString[InputForm[resid]]];
+Return[$Failed]]];
+{coeffs,shift}];
+(**)
+(*/// Decomposition of a WC used by all the card printers. numericFirst says whether N is applied before the decomposition (pseudo-SMEFiT Universal cards) or after it (SMEFiT cards), as these printers always did.
+Imaginary parts that are rounding noise (below 10^-10 of the largest coefficient) are dropped; a larger one stops the card. Returns {coeffs,shift} or $Failed. ///*)
+wcDecomposition[expr_,vars_,numericFirst_,label_:""]:=Block[{dec,coeffs,scale,flat},
+dec=laurentCoefficientList[If[TrueQ[numericFirst],N[expr],expr],vars,label];
+If[dec===$Failed,Return[$Failed]];
+coeffs=If[TrueQ[numericFirst],dec[[1]],N[dec[[1]]]];
+If[!FreeQ[coeffs,Complex],
+flat=N[Flatten[{coeffs}]];
+scale=Max[Join[{0},Abs[flat]]];
+If[Max[Abs[Im[flat]]]>10^-10*scale,
+Print["ERROR: "<>label<>" has complex coefficients in powers of "<>ToString[vars]<>": "<>ToString[InputForm[expr]]];
+Return[$Failed]];
+coeffs=coeffs/.c_Complex:>Re[c];
+];
+{coeffs,dec[[2]]}];
+(**)
+(*/// Non-vanishing terms of a decomposition {coeffs,shift} from laurentCoefficientList or wcDecomposition, as {{coefficient,{power of vars[[1]],power of vars[[2]],...}},...},
+in the order of CoefficientList (increasing powers, the first variable running slowest). ///*)
+laurentTermList[{coeffs_,shift_}]:=Select[Flatten[MapIndexed[{#1,#2-1+shift}&,coeffs,{Length[shift]}],Length[shift]-1],!(#[[1]]===0||#[[1]]===0.)&];
+(**)
+(*/// Interface for card writers: the terms of the WC expr in powers of vars, negative powers included, as {{coefficient,{power of vars[[1]],...}},...} with numerical coefficients,
+or $Failed (after printing why) if expr is not a Laurent polynomial in vars or has complex coefficients. A vanishing WC gives {}. ///*)
+wcTermList[expr_,vars_,numericFirst_:False,label_:""]:=Block[{dec},
+dec=wcDecomposition[expr,vars,numericFirst,label];
+If[dec===$Failed,$Failed,laurentTermList[dec]]];
+(**)
+(*/// All the terms of expr, a Laurent polynomial in varUV, in the format of the negative-powers-handling branch (PR #7): {{coefficient, power of varUV[[1]], power of varUV[[2]], ...}, ...},
+or $Failed. In PR #7 it decomposed one monomial at a time with Exponent, which kept only the highest power of an unexpanded expression and dropped terms that are not monomials.
+It now uses laurentCoefficientList, so every term is kept and an expression that is not a Laurent polynomial is an error. The coefficients are not converted with N. ///*)
+funcTermPol[expr_,varUV_]:=Block[{dec},
+dec=laurentCoefficientList[expr,varUV,"funcTermPol argument"];
+If[dec===$Failed,Return[$Failed]];
+Prepend[#[[2]],#[[1]]]&/@laurentTermList[dec]];
+(**)
+(*/// Prior range of the UV couplings in the SMEFiT cards. A coupling with negative powers in some WC can't be scanned through 0, so its range is restricted to
+[$minNegPowerCoupling,100] and a warning says so. terms is the list of term lists (laurentTermList) of all the WCs of the card. Returns {{min,max},...} for each of vars. ///*)
+$minNegPowerCoupling=0.001;
+uvCouplingPriors[vars_,terms_,model_]:=Block[{powers,neg,odd},
+powers=Table[DeleteDuplicates[Cases[terms,{_,p_List}:>p[[k]],{2}]],{k,1,Length[vars]}];
+neg=Select[Range[Length[vars]],Min[Append[powers[[#]],0]]<0&];
+If[neg=!={},
+odd=Select[neg,AnyTrue[powers[[#]],OddQ]&];
+Print["WARNING: in the model "<>ToString[model]<>", the UV coupling(s) "<>StringRiffle[ToString[CForm[#]]&/@vars[[neg]],", "]<>" appear with negative powers in some WCs, so their prior range is restricted to ["<>ToString[$minNegPowerCoupling]<>", 100] instead of [-100, 100]."<>
+If[odd=!={}," Some powers of "<>StringRiffle[ToString[CForm[#]]&/@vars[[odd]],", "]<>" are odd, so the branch with negative values of these couplings is not covered by the fit.",""]]];
+Table[If[MemberQ[neg,k],{$minNegPowerCoupling,100},{-100,100}],{k,1,Length[vars]}]];
 (**)
 reCastString[term_]:=Block[{temp},temp=StringSplit[StringSplit[StringTrim[term,{"{","}"}],","],":"];
 ToExpression[Table[Join[StringReplace[StringTrim[temp[[2*i-1]],{" [","]"}],"J"->"I"],StringReplace[StringTrim[temp[[2*i]],{"[","]"}],"J"->"I"]],{i,1,Length[temp]/2}]]];
@@ -1375,7 +1466,7 @@ Print["WARNING, couldn't find any solution for the UV couplings in terms of the 
 
 
 dictPrinterUVcoup[matchResFile_,mass_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal",uvInvar_:"True"]:=
-Block[{indFree,massString,dicTotal,dicInvar,dataSubsets,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,invarsUV,sumTerm,inverRelUV,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,termList,ind2,ind3,indAux},
+Block[{indFree,massString,dicTotal,dicInvar,dataSubsets,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,invarsUV,sumTerm,inverRelUV,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,uvPriors,ind2},
 (*Load the dictionary with matching results*)
 preVarsUV=parametersListFromMatchingResult[matchResFile,looplevel][[1]];
 (*Warn once per card if the matching scale is above the highest scale of the SM RGE solution. *)
@@ -1404,44 +1495,34 @@ varsUV=varsUV/.simpleUVnames;
 (*Print the card*)
 orderlabel=Piecewise[{{"Tree",looplevel==0||looplevel=="tree"||looplevel=="Tree"}},"1Loop"];
 If[Length[varsUV]>0,
+(*/// Decompose every WC in powers of the UV couplings, negative powers included, before the card is opened. A WC that can't be written stops the card. ///*)
+decomps=Table[wcDecomposition[dicTotal[[ind1,2]],varsUV,outFormat!="SMEFiT",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
+If[MemberQ[decomps,$Failed],Print["ERROR: the card of the model "<>ToString[model]<>" was not printed."];Return[$Failed]];
 If[outFormat=="SMEFiT",
 (*/// Printing the card in the SMEFiT format.///*)
+wcTerms=laurentTermList/@decomps;
+(*/// Prior ranges of the UV couplings: restricted to positive values for couplings with negative powers. ///*)
+uvPriors=uvCouplingPriors[varsUV,wcTerms,model];
 str1=OpenWrite[NotebookDirectory[]<>"//SMEFiT_runcard_"<>collection<>"_Mod_"<>ToString[model]<>"_Mass_"<>massString<>"_"<>orderlabel<>".yaml"];
 WriteLine[str1,"Model name: "<>ToString[model]];
 WriteLine[str1,"UV Collection: "<>collection];
 WriteLine[str1,"UV model: "<>ToString[model]];
 WriteLine[str1,"coefficients:"];
 For[ind1=1,ind1<=Length[dicTotal],ind1++, (*/// ind1 runs over all the WCs. ///*)
-(*/// Decompose each WC in a polynomial of the UV couplings. ///*)
-coeffList=N[CoefficientList[dicTotal[[ind1,2]],varsUV]];
 (*/// Skip the WCs that are zero. ///*)
-If[coeffList=={}||coeffList=={{0.`}},Continue[];];
-(*/// Convert the format of the list of terms. ///*)
-termList=Select[Flatten[MapIndexed[writeTabBlock[varsUV],coeffList,{Length[varsUV]}],Length[varsUV]-1],(Flatten[#][[2]]!="0"&&Flatten[#][[2]]!="0.")&];
+If[wcTerms[[ind1]]==={},Continue[];];
 WriteLine[str1,"  O"<>StringDrop[printNameWCs[dicTotal[[ind1,1]]],1]<>":"];
 WriteLine[str1,"    constrain:"];
-For[ind2=1,ind2<=Length[termList],ind2++,
-(*/// ind2 runs over the terms in the sum that makes up the WC. ///*)
-sumTerm=termList[[ind2]];
-indAux=1;
-For[ind3=1,ind3<=Length[varsUV],ind3++,
-(*/// ind3 runs over all the UV couplings that can appear in a monomial in each term of the sum. ///*)
-If[ind3==1||sumTerm[[ind3,3]]!="0",
-WriteLine[str1,Piecewise[{{"    - ",ind3==1}},"      "]<>sumTerm[[ind3,1]]<>":"];
-WriteLine[str1,"      - "<>Piecewise[{{sumTerm[[1,2]],indAux==1}},sumTerm[[ind3,2]]]];
-WriteLine[str1,"      - "<>sumTerm[[ind3,3]]];
-indAux=0;
-];
-];
-];
+writeSMEFiTconstrain[str1,ToString[CForm[#]]&/@varsUV,wcTerms[[ind1]],1];
+(*/// Prior range of the WC. ///*)
 WriteLine[str1,"    max: 100"];
 WriteLine[str1,"    min: -100"];
 ];
-(*///UV coupling printing. ///*)
+(*///UV coupling printing, with their prior ranges. ///*)
 For[ind1=1,ind1<=Length[varsUV],ind1++,
 WriteLine[str1,"  "<>ToString[varsUV[[ind1]]]<>":"];
-WriteLine[str1,"    min: -100"];
-WriteLine[str1,"    max: 100"];
+WriteLine[str1,"    min: "<>ToString[uvPriors[[ind1,1]]]];
+WriteLine[str1,"    max: "<>ToString[uvPriors[[ind1,2]]]];
 ];
 WriteLine[str1,"data_path: /path/to/smefit_database/commondata_projections_L0"];
 WriteLine[str1,"datasets:"];
@@ -1490,13 +1571,18 @@ WriteLine[str1,"m : "<>ToString[mass]<>" # TeV"];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Expressions for all the WCs in SMEFiT basis"];
 For[ind1=1,ind1<=Length[dicTotal],ind1++,
-WriteLine[str1,printNameWCs[dicTotal[[ind1,1]]]<>" : "<>"["<>StringRiffle[funcRemoveZeros[Flatten[MapIndexed[writeStrBlock[varsUV],CoefficientList[N[dicTotal[[ind1,2]]],varsUV],{Length[varsUV]}]]],","]<>"]"]
+{coeffList,shift}=decomps[[ind1]];
+WriteLine[str1,printNameWCs[dicTotal[[ind1,1]]]<>" : "<>"["<>StringRiffle[funcRemoveZeros[Flatten[MapIndexed[writeStrBlock[varsUV][#1,#2+shift]&,coeffList,{Length[varsUV]}]]],","]<>"]"]
 ];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Miscellaneous information"];
 WriteLine[str1,"# Matching results address: "<>matchResFile];
 WriteLine[str1,"# Export date: "<>DateString[]];
 Close[str1];];
+(*/// The UV invariants are built for polynomials in the UV couplings only, so they are skipped when the tree-level WCs carry negative powers of them. ///*)
+If[uvInvar=="True"&&!FreeQ[Chop[(dicInvar/.massReempInvar/.simpleUVnames)][[;;,2]],Power[Alternatives@@varsUV,_?Negative]],
+Print["NOTE: the UV invariants of the model "<>ToString[model]<>" are not computed, since some WCs contain negative powers of the UV couplings. Set \"UVinvariants\"->\"False\" to skip this note."];
+,
 If[uvInvar=="True",
 (*/// Printing the UV invariants. ///*)
 {invarsUV,inverRelUV}=computeInvariants1L[Chop[(dicInvar/.massReempInvar/.simpleUVnames)]];
@@ -1504,6 +1590,7 @@ zeroWCs=Select[dicInvar,(#[[2]]==0)&][[;;,1]];
 nonZeroWCs=Select[dicInvar,(FreeQ[zeroWCs,#[[1]]])&];
 reempNamesRelev=Table[nonZeroWCs[[i,1]]->ToExpression[printNameWCs[nonZeroWCs[[i,1]]]],{i,1,Length[nonZeroWCs]}];
 invarFilePrinter[model,collection,looplevel,massString,invarsUV,inverRelUV,reempNamesRelev]];
+];
 ];];
 
 
@@ -1513,7 +1600,7 @@ invarFilePrinter[model,collection,looplevel,massString,invarsUV,inverRelUV,reemp
 
 dictPrinterUVmass[matchResFile_,UVcoup_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal"]:=
 Block[{indFree,massString,dicTotal,invertMassesNames,indAux,dicInvar,invertMasses,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,massNames,invarsUV,sumTerm,inverRelUV,
-evalUVcoup,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,termList,ind2,ind3},
+evalUVcoup,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,ind2},
 (*Load the dictionary with matching results*)
 preVarsUV=parametersListFromMatchingResult[matchResFile,looplevel][[1]];
 (*/// The SM RGE running is switched off for mass-scan cards: the card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot follow the scanned mass. Only this card is affected, the global setting is kept. See tests/SM_RGE_open_issues.md, issue 1b. ///*)
@@ -1532,11 +1619,17 @@ invertMassesNames=Table[Symbol["inv"<>SymbolName[massNames[[i]]]],{i,1,Length[ma
 invertMasses=Table[massNames[[i]]->1/invertMassesNames[[i]],{i,1,Length[massNames]}];
 (*/// Replacement list to evaluate UV couplings. ///*)
 evalUVcoup=Table[varsUV[[i]]->UVcoup,{i,1,Length[varsUV]}];
+(*/// WCs with negative powers of the UV couplings, as in the composite Higgs models, cannot be evaluated with those couplings set to 0. ///*)
+If[TrueQ[UVcoup==0]&&!FreeQ[dicTotal[[;;,2]],Power[Alternatives@@varsUV,_?Negative]],
+Print["ERROR: some WCs contain negative powers of the UV couplings "<>ToString[Select[varsUV,!FreeQ[dicTotal[[;;,2]],Power[#,_?Negative]]&]]<>", so the mass-scan card can't be printed with the UV couplings set to 0."];Return[$Failed]];
 (*/// Apply them. ///*)
 dicTotal=(Chop[(dicTotal/.evalUVcoup)])/.invertMasses;
 (*Print the card*)
 orderlabel=Piecewise[{{"Tree",looplevel==0||looplevel=="tree"||looplevel=="Tree"}},"1Loop"];
 If[Length[invertMassesNames]>0,
+(*/// Decompose every WC in powers of the inverse masses before the card is opened. Positive powers of the masses (negative powers of the inverse masses) are allowed. A WC that can't be written stops the card. ///*)
+decomps=Table[wcDecomposition[dicTotal[[ind1,2]],invertMassesNames,outFormat!="SMEFiT",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
+If[MemberQ[decomps,$Failed],Print["ERROR: the mass-scan card of the model "<>ToString[model]<>" was not printed."];Return[$Failed]];
 If[outFormat=="SMEFiT",
 (*/// Printing the card in the SMEFiT format.///*)
 str1=OpenWrite[NotebookDirectory[]<>"//SMEFiT_runcard_MassScan_"<>collection<>"_Mod_"<>ToString[model]<>"_UVcoup_"<>ToString[UVcoup]<>"_"<>orderlabel<>".yaml"];
@@ -1545,34 +1638,14 @@ WriteLine[str1,"UV Collection: "<>collection];
 WriteLine[str1,"UV model: "<>ToString[model]];
 WriteLine[str1,"coefficients:"];
 For[ind1=1,ind1<=Length[dicTotal],ind1++, (*/// ind1 runs over all the WCs. ///*)
-(*/// Decompose each WC in a polynomial of the UV couplings. ///*)
-coeffList=N[CoefficientList[dicTotal[[ind1,2]]/.invertMasses,invertMassesNames]];
+wcTerms=laurentTermList[decomps[[ind1]]];
 (*/// Skip the WCs that are zero. ///*)
-If[coeffList=={}||coeffList=={{0.`}},Continue[];];
-(*/// Convert the format of the list of terms. ///*)
-termList=Select[Flatten[MapIndexed[writeTabBlockMass[invertMassesNames],coeffList,{Length[invertMassesNames]}],1],(Flatten[#][[2]]!="0"&&Flatten[#][[2]]!="0.")&];
+If[wcTerms==={},Continue[];];
 WriteLine[str1,"  O"<>StringDrop[printNameWCs[dicTotal[[ind1,1]]],1]<>":"];
 WriteLine[str1,"    constrain:"];
-For[ind2=1,ind2<=Length[termList],ind2++,
-(*/// ind2 runs over the terms in the sum that makes up the WC. ///*)
-sumTerm=termList[[ind2]];
-If[Length[invertMassesNames]>2,sumTerm=Flatten[sumTerm,Length[invertMassesNames]-2]];
-If[Length[invertMassesNames]==1,sumTerm={sumTerm};];
-indAux=1;
-For[ind3=1,ind3<=Length[invertMassesNames],ind3++,
-(*/// ind3 runs over all the UV masses that can appear in a monomial in each term of the sum. ///*)
-(*If[ind3==1,
-WriteLine[str1,"    "<>Piecewise[{{"- ",ind3==1}},"  "]<>sumTerm[[ind3,1]]<>":"];
-WriteLine[str1,"      - "<>sumTerm[[ind3,2]]];
-WriteLine[str1,"      - "<>sumTerm[[ind3,3]]];
-Continue[];];*)
-If[sumTerm[[ind3,3]]!="0",
-WriteLine[str1,"    "<>Piecewise[{{"- ",ind3==1}},"  "]<>sumTerm[[ind3,1]]<>":"];
-WriteLine[str1,"      - "<>Piecewise[{{sumTerm[[1,2]],indAux==1}},sumTerm[[ind3,2]]]];
-WriteLine[str1,"      - "<>sumTerm[[ind3,3]]];
-];
-];
-];
+(*/// The printed power is the one of the mass, i.e. minus the one of the inverse mass. ///*)
+writeSMEFiTconstrain[str1,StringDrop[ToString[CForm[#]],3]&/@invertMassesNames,wcTerms,-1];
+(*/// Prior range of the WC. ///*)
 WriteLine[str1,"    max: 100"];
 WriteLine[str1,"    min: -100"];
 ];
@@ -1629,7 +1702,8 @@ WriteLine[str1,"# Loop level of the results : "<>orderlabel];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Expressions for all the WCs in SMEFiT basis"];
 For[ind1=1,ind1<=Length[dicTotal],ind1++,
-WriteLine[str1,printNameWCs[dicTotal[[ind1,1]]]<>" : "<>"["<>StringRiffle[funcRemoveZeros[Flatten[MapIndexed[writeStrBlockMass[invertMassesNames],CoefficientList[N[dicTotal[[ind1,2]]]/.invertMasses,invertMassesNames],{Length[invertMassesNames]}]]],","]<>"]"]
+{coeffList,shift}=decomps[[ind1]];
+WriteLine[str1,printNameWCs[dicTotal[[ind1,1]]]<>" : "<>"["<>StringRiffle[funcRemoveZeros[Flatten[MapIndexed[writeStrBlockMass[invertMassesNames][#1,#2+shift]&,coeffList,{Length[invertMassesNames]}]]],","]<>"]"]
 ];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Miscellaneous information"];

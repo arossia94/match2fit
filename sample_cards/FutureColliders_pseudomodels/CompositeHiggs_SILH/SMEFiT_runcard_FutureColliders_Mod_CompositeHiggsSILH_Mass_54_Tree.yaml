@@ -1,0 +1,1890 @@
+Model name: CompositeHiggsSILH
+UV Collection: FutureColliders
+UV model: CompositeHiggsSILH
+coefficients:
+  OpG:
+    constrain:
+    - gSt:
+      - 3.1680071558277204e-6
+      - 0
+    max: 100
+    min: -100
+  OpB:
+    constrain:
+    - gSt:
+      - 2.74132886939724e-7
+      - 0
+    - gSt:
+      - -6.960355406745464e-8
+      - 2
+    max: 100
+    min: -100
+  OpW:
+    constrain:
+    - gSt:
+      - -2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  OpWB:
+    constrain:
+    - gSt:
+      - -2.53841115483017e-7
+      - 2
+    max: 100
+    min: -100
+  OpBox:
+    constrain:
+    - gSt:
+      - -0.000024073732627932473
+      - -2
+    - gSt:
+      - 0.00011957979047350401
+      - 0
+    - gSt:
+      - -0.00017070384992718554
+      - 2
+    max: 100
+    min: -100
+  OpD:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    - gSt:
+      - 0.000039754634070380374
+      - 0
+    - gSt:
+      - 2.7841421626981854e-7
+      - 2
+    max: 100
+    min: -100
+  OWWW:
+    constrain:
+    - gSt:
+      - -6.044249769967456e-7
+      - 0
+    max: 100
+    min: -100
+  OpqMi:
+    constrain:
+    - gSt:
+      - 0.00001510973781526897
+      - -2
+    - gSt:
+      - -0.00003288325975300637
+      - 0
+    - gSt:
+      - -2.0823567501206582e-7
+      - 2
+    max: 100
+    min: -100
+  OpQM:
+    constrain:
+    - gSt:
+      - 0.00001510973781526897
+      - -2
+    - gSt:
+      - -0.00003288325975300637
+      - 0
+    - gSt:
+      - -2.0823567501206582e-7
+      - 2
+    max: 100
+    min: -100
+  O3pq:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    - gSt:
+      - 0.00003654704398530296
+      - 0
+    - gSt:
+      - 2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  O3pQ3:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    - gSt:
+      - 0.00003654704398530296
+      - 0
+    - gSt:
+      - 2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  Opl1:
+    constrain:
+    - gSt:
+      - 1.4091259050290204e-6
+      - -2
+    - gSt:
+      - -0.000010991352696889783
+      - 0
+    - gSt:
+      - -6.960355406745464e-8
+      - 2
+    max: 100
+    min: -100
+  Opl2:
+    constrain:
+    - gSt:
+      - 1.4091259050290204e-6
+      - -2
+    - gSt:
+      - -0.000010991352696889783
+      - 0
+    - gSt:
+      - -6.960355406745464e-8
+      - 2
+    max: 100
+    min: -100
+  Opl3:
+    constrain:
+    - gSt:
+      - 1.4091259050290204e-6
+      - -2
+    - gSt:
+      - -0.000010991352696889783
+      - 0
+    - gSt:
+      - -6.960355406745464e-8
+      - 2
+    max: 100
+    min: -100
+  O3pl1:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    - gSt:
+      - 0.00003654704398530296
+      - 0
+    - gSt:
+      - 2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  O3pl2:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    - gSt:
+      - 0.00003654704398530296
+      - 0
+    - gSt:
+      - 2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  O3pl3:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    - gSt:
+      - 0.00003654704398530296
+      - 0
+    - gSt:
+      - 2.3143685970121736e-7
+      - 2
+    max: 100
+    min: -100
+  Opui:
+    constrain:
+    - gSt:
+      - -1.8788345400386938e-6
+      - -2
+    - gSt:
+      - 0.000014655136929186376
+      - 0
+    - gSt:
+      - 9.280473875660616e-8
+      - 2
+    max: 100
+    min: -100
+  Opdi:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    - gSt:
+      - -7.327568464593188e-6
+      - 0
+    - gSt:
+      - -4.640236937830308e-8
+      - 2
+    max: 100
+    min: -100
+  Opt:
+    constrain:
+    - gSt:
+      - -1.8788345400386938e-6
+      - -2
+    - gSt:
+      - 0.000014655136929186376
+      - 0
+    - gSt:
+      - 9.280473875660616e-8
+      - 2
+    max: 100
+    min: -100
+  Ope:
+    constrain:
+    - gSt:
+      - 2.818251810058041e-6
+      - -2
+    - gSt:
+      - -0.000021982705393779565
+      - 0
+    - gSt:
+      - -1.3920710813490927e-7
+      - 2
+    max: 100
+    min: -100
+  Opmu:
+    constrain:
+    - gSt:
+      - 2.818251810058041e-6
+      - -2
+    - gSt:
+      - -0.000021982705393779565
+      - 0
+    - gSt:
+      - -1.3920710813490927e-7
+      - 2
+    max: 100
+    min: -100
+  Opta:
+    constrain:
+    - gSt:
+      - 2.818251810058041e-6
+      - -2
+    - gSt:
+      - -0.000021982705393779565
+      - 0
+    - gSt:
+      - -1.3920710813490927e-7
+      - 2
+    max: 100
+    min: -100
+  O81qq:
+    constrain:
+    - gSt:
+      - -0.0000940957117372747
+      - -2
+    max: 100
+    min: -100
+  O11qq:
+    constrain:
+    - gSt:
+      - 0.00004696957109613573
+      - -2
+    max: 100
+    min: -100
+  O83qq:
+    constrain:
+    - gSt:
+      - -0.0000940957117372747
+      - -2
+    max: 100
+    min: -100
+  O13qq:
+    constrain:
+    - gSt:
+      - -0.00011756805358529314
+      - -2
+    max: 100
+    min: -100
+  O8qt:
+    constrain:
+    - gSt:
+      - -0.0007527656938981975
+      - -2
+    max: 100
+    min: -100
+  O1qt:
+    constrain:
+    - gSt:
+      - -6.26278180012898e-7
+      - -2
+    max: 100
+    min: -100
+  O8ut:
+    constrain:
+    - gSt:
+      - -0.0003763828469490988
+      - -2
+    max: 100
+    min: -100
+  O1ut:
+    constrain:
+    - gSt:
+      - -1.252556360025796e-6
+      - -2
+    max: 100
+    min: -100
+  O8qu:
+    constrain:
+    - gSt:
+      - -0.0007527656938981975
+      - -2
+    max: 100
+    min: -100
+  O1qu:
+    constrain:
+    - gSt:
+      - -6.26278180012898e-7
+      - -2
+    max: 100
+    min: -100
+  O8dt:
+    constrain:
+    - gSt:
+      - -0.0007527656938981975
+      - -2
+    max: 100
+    min: -100
+  O1dt:
+    constrain:
+    - gSt:
+      - 1.252556360025796e-6
+      - -2
+    max: 100
+    min: -100
+  O8qd:
+    constrain:
+    - gSt:
+      - -0.0007527656938981975
+      - -2
+    max: 100
+    min: -100
+  O1qd:
+    constrain:
+    - gSt:
+      - 3.13139090006449e-7
+      - -2
+    max: 100
+    min: -100
+  OQQ1:
+    constrain:
+    - gSt:
+      - 5.036579271756323e-6
+      - -2
+    max: 100
+    min: -100
+  OQQ8:
+    constrain:
+    - gSt:
+      - -0.0008150834796993121
+      - -2
+    max: 100
+    min: -100
+  OQt1:
+    constrain:
+    - gSt:
+      - -6.26278180012898e-7
+      - -2
+    max: 100
+    min: -100
+  OQt8:
+    constrain:
+    - gSt:
+      - -0.0007527656938981975
+      - -2
+    max: 100
+    min: -100
+  Ott1:
+    constrain:
+    - gSt:
+      - -0.00012671350534305874
+      - -2
+    max: 100
+    min: -100
+  Oll1221:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oll1111:
+    constrain:
+    - gSt:
+      - -8.494286177653832e-6
+      - -2
+    max: 100
+    min: -100
+  Obp:
+    constrain:
+    - gSt:
+      - -3.740416597374812e-7
+      - -2
+    - gSt:
+      - 2.687820863830749e-6
+      - 0
+    - gSt:
+      - 8.244536067786806e-6
+      - 2
+    max: 100
+    min: -100
+  Otp:
+    constrain:
+    - gSt:
+      - -0.000015459195487140492
+      - -2
+    - gSt:
+      - 0.0001110880221137321
+      - 0
+    - gSt:
+      - 0.00034074785910785844
+      - 2
+    max: 100
+    min: -100
+  Otap:
+    constrain:
+    - gSt:
+      - -1.5928089816572166e-7
+      - -2
+    - gSt:
+      - 1.1445744348370174e-6
+      - 0
+    - gSt:
+      - 3.510831148483377e-6
+      - 2
+    max: 100
+    min: -100
+  Op:
+    constrain:
+    - gSt:
+      - -8.06303474840812e-6
+      - -2
+    - gSt:
+      - 0.000037829087293534875
+      - 0
+    - gSt:
+      - -0.00004413102730446322
+      - 2
+    max: 100
+    min: -100
+  OQe:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  OQl13:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  OQl1M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  Otl1:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  Ote:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  Oql13:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oql1M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  Oqe:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ol1b:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ol1u:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  Ol1d:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Oeu:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  Obb:
+    constrain:
+    - gSt:
+      - -0.0001257740880730394
+      - -2
+    max: 100
+    min: -100
+  Oll1122:
+    constrain:
+    - gSt:
+      - 7.0851602726248116e-6
+      - -2
+    max: 100
+    min: -100
+  Oll1133:
+    constrain:
+    - gSt:
+      - 7.0851602726248116e-6
+      - -2
+    max: 100
+    min: -100
+  Oll1331:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oll2222:
+    constrain:
+    - gSt:
+      - -8.494286177653832e-6
+      - -2
+    max: 100
+    min: -100
+  Oll2332:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oll2233:
+    constrain:
+    - gSt:
+      - 7.0851602726248116e-6
+      - -2
+    max: 100
+    min: -100
+  Oll3333:
+    constrain:
+    - gSt:
+      - -8.494286177653832e-6
+      - -2
+    max: 100
+    min: -100
+  Ole1111:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole2222:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole3333:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole1122:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole1133:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole2233:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole2211:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole3311:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ole3322:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Oee1111:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Oee2222:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Oee3333:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Oee1122:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Oee1133:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Oee2233:
+    constrain:
+    - gSt:
+      - -2.818251810058041e-6
+      - -2
+    max: 100
+    min: -100
+  Otta:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  OQta:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Otl3:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  Otl2:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  OQl3M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  OQl33:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Omuu:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  Otau:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  Otmu:
+    constrain:
+    - gSt:
+      - 3.7576690800773876e-6
+      - -2
+    max: 100
+    min: -100
+  Oql23:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oql33:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  Oql2M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  Oql3M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  OQl23:
+    constrain:
+    - gSt:
+      - -0.000015579446450278643
+      - -2
+    max: 100
+    min: -100
+  OQl2M:
+    constrain:
+    - gSt:
+      - 0.000016049155085288316
+      - -2
+    max: 100
+    min: -100
+  Ol2u:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  Ol3u:
+    constrain:
+    - gSt:
+      - 1.8788345400386938e-6
+      - -2
+    max: 100
+    min: -100
+  Ol2d:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ol3d:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ol2b:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Ol3b:
+    constrain:
+    - gSt:
+      - -9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Oqmu:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  Oqta:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  OQmu:
+    constrain:
+    - gSt:
+      - 9.394172700193469e-7
+      - -2
+    max: 100
+    min: -100
+  gSt:
+    min: 0.001
+    max: 100
+data_path: /path/to/smefit_database/commondata_projections_L0
+datasets:
+- name: ATLAS_CMS_SSinc_RunI
+  order: NLO_QCD
+- name: ATLAS_CMS_tt_AC_8TeV
+  order: NLO_QCD
+- name: ATLAS_SSinc_RunII
+  order: NLO_QCD
+- name: ATLAS_STXS_runII_13TeV
+  order: NLO_QCD
+- name: ATLAS_STXS_runII_13TeV_uncor
+  order: NLO_QCD
+- name: ATLAS_WH_Hbb_13TeV
+  order: NLO_QCD
+- name: ATLAS_WW_13TeV_2016_memu
+  order: NLO_QCD
+- name: ATLAS_WZ_13TeV_2016_mTWZ
+  order: NLO_QCD
+- name: ATLAS_WhelF_8TeV
+  order: NLO_QCD
+- name: ATLAS_Whel_13TeV
+  order: NLO_QCD
+- name: ATLAS_Whel_13TeV_uncor
+  order: NLO_QCD
+- name: ATLAS_ZH_Hbb_13TeV
+  order: NLO_QCD
+- name: ATLAS_ggF_13TeV_2015
+  order: NLO_QCD
+- name: ATLAS_ggF_ZZ_13TeV
+  order: NLO_QCD
+- name: ATLAS_hh_runII_13TeV
+  order: LO
+- name: ATLAS_tW_13TeV_inc
+  order: NLO_QCD
+- name: ATLAS_tW_8TeV_inc
+  order: NLO_QCD
+- name: ATLAS_tW_slep_8TeV_inc
+  order: NLO_QCD
+- name: ATLAS_tZ_13TeV_inc
+  order: NLO_QCD
+- name: ATLAS_tZ_13TeV_run2_inc
+  order: NLO_QCD
+- name: ATLAS_t_sch_13TeV_inc
+  order: NLO_QCD
+- name: ATLAS_t_sch_8TeV
+  order: NLO_QCD
+- name: ATLAS_t_tch_13TeV_inc
+  order: NLO_QCD
+- name: ATLAS_t_tch_8TeV_diff_Yt
+  order: NLO_QCD
+- name: ATLAS_ttW_13TeV
+  order: NLO_QCD
+- name: ATLAS_ttW_13TeV_2016
+  order: NLO_QCD
+- name: ATLAS_ttW_8TeV
+  order: NLO_QCD
+- name: ATLAS_ttZ_13TeV
+  order: NLO_QCD
+- name: ATLAS_ttZ_13TeV_2016
+  order: NLO_QCD
+- name: ATLAS_ttZ_13TeV_pTZ
+  order: NLO_QCD
+- name: ATLAS_ttZ_13TeV_pTZ_uncor
+  order: NLO_QCD
+- name: ATLAS_ttZ_8TeV
+  order: NLO_QCD
+- name: ATLAS_tt_13TeV_asy_2022
+  order: NLO_QCD
+- name: ATLAS_tt_13TeV_asy_2022_uncor
+  order: NLO_QCD
+- name: ATLAS_tt_13TeV_ljets_2016_Mtt
+  order: NLO_QCD
+- name: ATLAS_tt_8TeV_dilep_Mtt
+  order: NLO_QCD
+- name: ATLAS_tt_8TeV_ljets_Mtt
+  order: NLO_QCD
+- name: ATLAS_tta_8TeV
+  order: NLO_QCD
+- name: ATLAS_ttbb_13TeV_2016
+  order: NLO_QCD
+- name: ATLAS_tttt_13TeV_2023
+  order: LO_QCD_EW
+- name: ATLAS_tttt_13TeV_run2
+  order: NLO_QCD
+- name: ATLAS_tttt_13TeV_slep_inc
+  order: LO_QCD_EW
+- name: ATLAS_Zjj_13TeV_dphijj
+  order: LO
+- name: ATLAS_SSinc_RunII_proj
+  order: NLO_QCD
+- name: ATLAS_STXS_runII_13TeV_uncor_proj
+  order: NLO_QCD
+- name: ATLAS_WH_Hbb_13TeV_proj
+  order: NLO_QCD
+- name: ATLAS_WW_13TeV_2016_memu_proj
+  order: NLO_QCD
+- name: ATLAS_WZ_13TeV_2016_mTWZ_proj
+  order: NLO_QCD
+- name: ATLAS_Whel_13TeV_uncor_proj
+  order: NLO_QCD
+- name: ATLAS_ZH_Hbb_13TeV_proj
+  order: NLO_QCD
+- name: ATLAS_ggF_13TeV_2015_proj
+  order: NLO_QCD
+- name: ATLAS_ggF_ZZ_13TeV_proj
+  order: NLO_QCD
+- name: ATLAS_tW_13TeV_inc_proj
+  order: NLO_QCD
+- name: ATLAS_tZ_13TeV_run2_inc_proj
+  order: NLO_QCD
+- name: ATLAS_t_sch_13TeV_inc_proj
+  order: NLO_QCD
+- name: ATLAS_t_tch_13TeV_inc_proj
+  order: NLO_QCD
+- name: ATLAS_ttW_13TeV_2016_proj
+  order: NLO_QCD
+- name: ATLAS_ttZ_13TeV_pTZ_uncor_proj
+  order: NLO_QCD
+- name: ATLAS_tt_13TeV_asy_2022_uncor_proj
+  order: NLO_QCD
+- name: ATLAS_tt_13TeV_ljets_2016_Mtt_proj
+  order: NLO_QCD
+- name: ATLAS_ttbb_13TeV_2016_proj
+  order: NLO_QCD
+- name: ATLAS_tttt_13TeV_2023_proj
+  order: LO_QCD_EW
+- name: ATLAS_tttt_13TeV_run2_proj
+  order: NLO_QCD
+- name: ATLAS_tttt_13TeV_slep_inc_proj
+  order: LO_QCD_EW
+- name: CMS_H_13TeV_2015_pTH_proj
+  order: NLO_QCD
+- name: CMS_SSinc_RunII_proj
+  order: NLO_QCD
+- name: CMS_WZ_13TeV_2016_pTZ_proj
+  order: NLO_QCD
+- name: CMS_WZ_13TeV_2022_pTZ_proj
+  order: NLO_QCD
+- name: CMS_ggF_aa_13TeV_proj
+  order: NLO_QCD
+- name: CMS_tW_13TeV_inc_proj
+  order: NLO_QCD
+- name: CMS_tW_13TeV_slep_inc_proj
+  order: NLO_QCD
+- name: CMS_tZ_13TeV_pTt_uncor_proj
+  order: NLO_QCD
+- name: CMS_t_tch_13TeV_2019_diff_Yt_proj
+  order: NLO_QCD
+- name: CMS_ttW_13TeV_proj
+  order: NLO_QCD
+- name: CMS_ttZ_13TeV_pTZ_proj
+  order: NLO_QCD
+- name: CMS_tt_13TeV_Mtt_proj
+  order: NLO_QCD
+- name: CMS_tt_13TeV_asy_proj
+  order: NLO_QCD
+- name: CMS_tt_13TeV_dilep_2016_Mtt_proj
+  order: NLO_QCD
+- name: CMS_tt_13TeV_ljets_inc_proj
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_2016_proj
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_dilepton_inc_proj
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_ljets_inc_proj
+  order: NLO_QCD
+- name: CMS_tttt_13TeV_2023_proj
+  order: LO_QCD_EW
+- name: CMS_tttt_13TeV_run2_proj
+  order: NLO_QCD
+- name: CMS_tttt_13TeV_slep_inc_proj
+  order: LO_QCD_EW
+- name: HLLHC_HH_14TeV
+  order: LO
+- name: HLLHC_HH_bbaa_14TeV_low_high_mass
+  order: LO
+- name: HLLHC_HH_bbtautau_14TeV_low_high_mass
+  order: LO
+- name: HLLHC_tt_13TeV_Mtt
+  order: NLO_QCD
+- name: HLLHC_tt_13TeV_asy
+  order: NLO_QCD
+- name: ATLAS_Zjj_13TeV_dphijj_proj
+  order: LO
+- name: HLLHC_H_14TeV_Snowmass
+  order: LO
+- name: HLLHC_H_14TeV_2025
+  order: LO
+- name: CEPC_161_ww_leptonic_optim_obs
+  order: LO
+- name: CEPC_161_ww_semilep_optim_obs
+  order: LO
+- name: CEPC_Brw_161GeV
+  order: LO
+- name: CEPC_ww_161GeV
+  order: LO
+- name: CEPC_240_ww_leptonic_optim_obs
+  order: LO
+- name: CEPC_240_ww_semilep_optim_obs
+  order: LO
+- name: CEPC_Brw_240GeV
+  order: LO
+- name: CEPC_bb_240GeV
+  order: LO
+- name: CEPC_bb_Afb_240GeV
+  order: LO
+- name: CEPC_cc_240GeV
+  order: LO
+- name: CEPC_cc_Afb_240GeV
+  order: LO
+- name: CEPC_ee_240GeV
+  order: LO
+- name: CEPC_ee_Afb_240GeV
+  order: LO
+- name: CEPC_mumu_240GeV
+  order: LO
+- name: CEPC_mumu_Afb_240GeV
+  order: LO
+- name: CEPC_tautau_240GeV
+  order: LO
+- name: CEPC_tautau_Afb_240GeV
+  order: LO
+- name: CEPC_vvh_bb_240GeV
+  order: LO
+- name: CEPC_ww_240GeV
+  order: LO
+- name: CEPC_zh_240GeV
+  order: NLO_EW
+- name: CEPC_zh_WW_240GeV
+  order: NLO_EW
+- name: CEPC_zh_ZZ_240GeV
+  order: NLO_EW
+- name: CEPC_zh_aZ_240GeV
+  order: NLO_EW
+- name: CEPC_zh_aa_240GeV
+  order: NLO_EW
+- name: CEPC_zh_bb_240GeV
+  order: NLO_EW
+- name: CEPC_zh_cc_240GeV
+  order: NLO_EW
+- name: CEPC_zh_gg_240GeV
+  order: NLO_EW
+- name: CEPC_zh_tautau_240GeV
+  order: NLO_EW
+- name: CEPC_zh_mumu_240GeV
+  order: NLO_EW
+- name: CEPC_365_tt_optim_obs
+  order: LO
+- name: CEPC_365_ww_leptonic_optim_obs
+  order: LO
+- name: CEPC_365_ww_semilep_optim_obs
+  order: LO
+- name: CEPC_Brw_365GeV
+  order: LO
+- name: CEPC_bb_365GeV
+  order: LO
+- name: CEPC_bb_Afb_365GeV
+  order: LO
+- name: CEPC_cc_365GeV
+  order: LO
+- name: CEPC_cc_Afb_365GeV
+  order: LO
+- name: CEPC_ee_365GeV
+  order: LO
+- name: CEPC_ee_Afb_365GeV
+  order: LO
+- name: CEPC_mumu_365GeV
+  order: LO
+- name: CEPC_mumu_Afb_365GeV
+  order: LO
+- name: CEPC_tautau_365GeV
+  order: LO
+- name: CEPC_tautau_Afb_365GeV
+  order: LO
+- name: CEPC_vvh_WW_365GeV
+  order: LO
+- name: CEPC_vvh_ZZ_365GeV
+  order: LO
+- name: CEPC_vvh_aa_365GeV
+  order: LO
+- name: CEPC_vvh_bb_365GeV
+  order: LO
+- name: CEPC_vvh_cc_365GeV
+  order: LO
+- name: CEPC_vvh_gg_365GeV
+  order: LO
+- name: CEPC_vvh_tautau_365GeV
+  order: LO
+- name: CEPC_ww_365GeV
+  order: LO
+- name: CEPC_zh_365GeV
+  order: NLO_EW
+- name: CEPC_zh_WW_365GeV
+  order: NLO_EW
+- name: CEPC_zh_ZZ_365GeV
+  order: NLO_EW
+- name: CEPC_zh_aa_365GeV
+  order: NLO_EW
+- name: CEPC_zh_bb_365GeV
+  order: NLO_EW
+- name: CEPC_zh_cc_365GeV
+  order: NLO_EW
+- name: CEPC_zh_gg_365GeV
+  order: NLO_EW
+- name: CEPC_zh_tautau_365GeV
+  order: NLO_EW
+- name: CEPC_zh_mumu_365GeV
+  order: NLO_EW
+- name: CEPC_Wwidth
+  order: LO
+- name: CEPC_Zdata
+  order: LO
+- name: CEPC_alphaEW
+  order: LO
+- name: CMS_H_13TeV_2015_pTH
+  order: NLO_QCD
+- name: CMS_SSinc_RunII
+  order: NLO_QCD
+- name: CMS_WZ_13TeV_2016_pTZ
+  order: NLO_QCD
+- name: CMS_WZ_13TeV_2022_pTZ
+  order: NLO_QCD
+- name: CMS_WhelF_8TeV
+  order: NLO_QCD
+- name: CMS_ggF_aa_13TeV
+  order: NLO_QCD
+- name: CMS_tW_13TeV_inc
+  order: NLO_QCD
+- name: CMS_tW_13TeV_slep_inc
+  order: NLO_QCD
+- name: CMS_tW_8TeV_inc
+  order: NLO_QCD
+- name: CMS_tZ_13TeV_2016_inc
+  order: NLO_QCD
+- name: CMS_tZ_13TeV_inc
+  order: NLO_QCD
+- name: CMS_tZ_13TeV_pTt
+  order: NLO_QCD
+- name: CMS_tZ_13TeV_pTt_uncor
+  order: NLO_QCD
+- name: CMS_t_sch_8TeV
+  order: NLO_QCD
+- name: CMS_t_tch_13TeV_2019_diff_Yt
+  order: NLO_QCD
+- name: CMS_t_tch_13TeV_inc
+  order: NLO_QCD
+- name: CMS_t_tch_8TeV_diff_Yt
+  order: NLO_QCD
+- name: CMS_t_tch_8TeV_inc
+  order: NLO_QCD
+- name: CMS_tt2D_8TeV_dilep_MttYtt
+  order: NLO_QCD
+- name: CMS_ttW_13TeV
+  order: NLO_QCD
+- name: CMS_ttW_8TeV
+  order: NLO_QCD
+- name: CMS_ttZ_13TeV
+  order: NLO_QCD
+- name: CMS_ttZ_13TeV_pTZ
+  order: NLO_QCD
+- name: CMS_ttZ_8TeV
+  order: NLO_QCD
+- name: CMS_tt_13TeV_Mtt
+  order: NLO_QCD
+- name: CMS_tt_13TeV_asy
+  order: NLO_QCD
+- name: CMS_tt_13TeV_dilep_2015_Mtt
+  order: NLO_QCD
+- name: CMS_tt_13TeV_dilep_2016_Mtt
+  order: NLO_QCD
+- name: CMS_tt_13TeV_ljets_2015_Mtt
+  order: NLO_QCD
+- name: CMS_tt_13TeV_ljets_2016_Mtt
+  order: NLO_QCD
+- name: CMS_tt_13TeV_ljets_inc
+  order: NLO_QCD
+- name: CMS_tt_8TeV_ljets_Ytt
+  order: NLO_QCD
+- name: CMS_tta_8TeV
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_2016
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_dilepton_inc
+  order: NLO_QCD
+- name: CMS_ttbb_13TeV_ljets_inc
+  order: NLO_QCD
+- name: CMS_tttt_13TeV
+  order: NLO_QCD
+- name: CMS_tttt_13TeV_2023
+  order: LO_QCD_EW
+- name: CMS_tttt_13TeV_run2
+  order: NLO_QCD
+- name: CMS_tttt_13TeV_slep_inc
+  order: LO_QCD_EW
+- name: FCCee_161_ww_leptonic_optim_obs
+  order: LO
+- name: FCCee_161_ww_semilep_optim_obs
+  order: LO
+- name: FCCee_ww_161GeV
+  order: LO
+- name: FCCee_Rb_161GeV
+  order: LO
+- name: FCCee_Rc_161GeV
+  order: LO
+- name: FCCee_Rmu_161GeV
+  order: LO
+- name: FCCee_Rtau_161GeV
+  order: LO
+- name: FCCee_sigmaHad_161GeV
+  order: LO
+- name: FCCee_bb_Afb_161GeV
+  order: LO
+- name: FCCee_cc_Afb_161GeV
+  order: LO
+- name: FCCee_mumu_Afb_161GeV
+  order: LO
+- name: FCCee_tautau_Afb_161GeV
+  order: LO
+- name: FCCee_240_H_HADR
+  order: NLO_EW_only_for_ZH
+- name: FCCee_240_ww_leptonic_optim_obs
+  order: LO
+- name: FCCee_240_ww_semilep_optim_obs
+  order: LO
+- name: FCCee_Brw
+  order: LO
+- name: FCCee_Rb_240GeV
+  order: LO
+- name: FCCee_Rc_240GeV
+  order: LO
+- name: FCCee_Rmu_240GeV
+  order: LO
+- name: FCCee_Rtau_240GeV
+  order: LO
+- name: FCCee_bb_Afb_240GeV
+  order: LO
+- name: FCCee_cc_Afb_240GeV
+  order: LO
+- name: FCCee_ee_Afb_240GeV
+  order: LO
+- name: FCCee_ee_240GeV
+  order: LO
+- name: FCCee_mumu_Afb_240GeV
+  order: LO
+- name: FCCee_sigmaHad_240GeV
+  order: LO
+- name: FCCee_tautau_Afb_240GeV
+  order: LO
+- name: FCCee_ww_240GeV
+  order: LO
+- name: FCCee_zh_240GeV
+  order: NLO_EW
+- name: FCCee_zh_WW_240GeV
+  order: NLO_EW
+- name: FCCee_zh_ZZ_240GeV
+  order: NLO_EW
+- name: FCCee_zh_aZ_240GeV
+  order: NLO_EW
+- name: FCCee_zh_aa_240GeV
+  order: NLO_EW
+- name: FCCee_zh_tautau_240GeV
+  order: NLO_EW
+- name: FCCee_zh_mumu_240GeV
+  order: NLO_EW
+- name: FCCee_365_H_HADR
+  order: NLO_EW_only_for_ZH
+- name: FCCee_365_tt_optim_obs
+  order: LO
+- name: FCCee_365_ww_leptonic_optim_obs
+  order: LO
+- name: FCCee_365_ww_semilep_optim_obs
+  order: LO
+- name: FCCee_Rb_365GeV
+  order: LO
+- name: FCCee_Rc_365GeV
+  order: LO
+- name: FCCee_Rmu_365GeV
+  order: LO
+- name: FCCee_Rtau_365GeV
+  order: LO
+- name: FCCee_bb_Afb_365GeV
+  order: LO
+- name: FCCee_cc_Afb_365GeV
+  order: LO
+- name: FCCee_mumu_Afb_365GeV
+  order: LO
+- name: FCCee_ee_Afb_365GeV
+  order: LO
+- name: FCCee_ee_365GeV
+  order: LO
+- name: FCCee_sigmaHad_365GeV
+  order: LO
+- name: FCCee_tautau_Afb_365GeV
+  order: LO
+- name: FCCee_vvh_WW_365GeV
+  order: LO
+- name: FCCee_vvh_ZZ_365GeV
+  order: LO
+- name: FCCee_vvh_aZ_365GeV
+  order: LO
+- name: FCCee_vvh_aa_365GeV
+  order: LO
+- name: FCCee_vvh_tautau_365GeV
+  order: LO
+- name: FCCee_ww_365GeV
+  order: LO
+- name: FCCee_zh_365GeV
+  order: NLO_EW
+- name: FCCee_zh_WW_365GeV
+  order: NLO_EW
+- name: FCCee_zh_ZZ_365GeV
+  order: NLO_EW
+- name: FCCee_zh_aZ_365GeV
+  order: NLO_EW
+- name: FCCee_zh_aa_365GeV
+  order: NLO_EW
+- name: FCCee_zh_tautau_365GeV
+  order: NLO_EW
+- name: FCCee_zh_mumu_365GeV
+  order: NLO_EW
+- name: FCCee_Wwidth
+  order: LO
+- name: FCCee_Zdata
+  order: LO
+- name: LCF_Zdata_GigaZ
+  order: LO
+- name: LCF_vvh_bb_250GeV
+  order: LO
+- name: LCF_zh_250GeV
+  order: NLO_EW
+- name: LCF_bb_250GeV
+  order: LO
+- name: LCF_ww_250GeV
+  order: LO
+- name: LCF_zh_aa_250GeV
+  order: NLO_EW
+- name: LCF_bb_Afb_250GeV
+  order: LO
+- name: LCF_Wwidth_250GeV
+  order: LO
+- name: LCF_zh_aZ_250GeV
+  order: NLO_EW
+- name: LCF_Brw_250GeV
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_250GeV_neg80_neg30
+  order: LO
+- name: LCF_zh_bb_250GeV
+  order: NLO_EW
+- name: LCF_cc_250GeV
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_250GeV_neg80_pos30
+  order: LO
+- name: LCF_zh_cc_250GeV
+  order: NLO_EW
+- name: LCF_cc_Afb_250GeV
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_250GeV_pos80_neg30
+  order: LO
+- name: LCF_zh_gg_250GeV
+  order: NLO_EW
+- name: LCF_ee_250GeV
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_250GeV_pos80_pos30
+  order: LO
+- name: LCF_zh_mumu_250GeV
+  order: NLO_EW
+- name: LCF_ee_Afb_250GeV
+  order: LO
+- name: LCF_ww_semilep_optim_obs_250GeV_neg80_neg30
+  order: LO
+- name: LCF_zh_tautau_250GeV
+  order: NLO_EW
+- name: LCF_mumu_250GeV
+  order: LO
+- name: LCF_ww_semilep_optim_obs_250GeV_neg80_pos30
+  order: LO
+- name: LCF_zh_ww_250GeV
+  order: NLO_EW
+- name: LCF_mumu_Afb_250GeV
+  order: LO
+- name: LCF_ww_semilep_optim_obs_250GeV_pos80_neg30
+  order: LO
+- name: LCF_zh_zz_250GeV
+  order: NLO_EW
+- name: LCF_tautau_250GeV
+  order: LO
+- name: LCF_ww_semilep_optim_obs_250GeV_pos80_pos30
+  order: LO
+- name: LCF_tautau_Afb_250GeV
+  order: LO
+- name: LCF_Zdata_250GeV
+  order: LO
+- name: LCF_Brw_350GeV
+  order: LO
+- name: LCF_tt_wbwb_350GeV_neg80_neg30
+  order: LO
+- name: LCF_tt_wbwb_350GeV_neg80_pos30
+  order: LO
+- name: LCF_tt_wbwb_350GeV_pos80_neg30
+  order: LO
+- name: LCF_tt_wbwb_350GeV_pos80_pos30
+  order: LO
+- name: LCF_vvh_aa_350GeV
+  order: LO
+- name: LCF_vvh_bb_350GeV
+  order: LO
+- name: LCF_vvh_cc_350GeV
+  order: LO
+- name: LCF_vvh_gg_350GeV
+  order: LO
+- name: LCF_vvh_mumu_350GeV
+  order: LO
+- name: LCF_vvh_tautau_350GeV
+  order: LO
+- name: LCF_vvh_ww_350GeV
+  order: LO
+- name: LCF_vvh_zz_350GeV
+  order: LO
+- name: LCF_ww_350GeV
+  order: LO
+- name: LCF_zh_350GeV
+  order: NLO_EW
+- name: LCF_zh_aa_350GeV
+  order: NLO_EW
+- name: LCF_zh_bb_350GeV
+  order: NLO_EW
+- name: LCF_zh_cc_350GeV
+  order: NLO_EW
+- name: LCF_zh_gg_350GeV
+  order: NLO_EW
+- name: LCF_zh_mumu_350GeV
+  order: NLO_EW
+- name: LCF_zh_tautau_350GeV
+  order: NLO_EW
+- name: LCF_zh_ww_350GeV
+  order: NLO_EW
+- name: LCF_zh_zz_350GeV
+  order: NLO_EW
+- name: LCF_bb_500GeV_4ab
+  order: LO
+- name: LCF_bb_Afb_500GeV_4ab
+  order: LO
+- name: LCF_Brw_500GeV_4ab
+  order: LO
+- name: LCF_cc_500GeV_4ab
+  order: LO
+- name: LCF_cc_Afb_500GeV_4ab
+  order: LO
+- name: LCF_ee_500GeV_4ab
+  order: LO
+- name: LCF_ee_Afb_500GeV_4ab
+  order: LO
+- name: LCF_mumu_500GeV_4ab
+  order: LO
+- name: LCF_mumu_Afb_500GeV_4ab
+  order: LO
+- name: LCF_tautau_500GeV_4ab
+  order: LO
+- name: LCF_tautau_Afb_500GeV_4ab
+  order: LO
+- name: LCF_tth_500GeV_4ab
+  order: LO
+- name: LCF_tt_wbwb_500GeV_4ab_neg80_neg30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_4ab_neg80_pos30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_4ab_pos80_neg30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_4ab_pos80_pos30
+  order: LO
+- name: LCF_vvh_aa_500GeV_4ab
+  order: LO
+- name: LCF_vvh_bb_500GeV_4ab
+  order: LO
+- name: LCF_vvh_cc_500GeV_4ab
+  order: LO
+- name: LCF_vvh_gg_500GeV_4ab
+  order: LO
+- name: LCF_vvhh_500GeV_4ab
+  order: LO
+- name: LCF_vvh_mumu_500GeV_4ab
+  order: LO
+- name: LCF_vvh_tautau_500GeV_4ab
+  order: LO
+- name: LCF_vvh_ww_500GeV_4ab
+  order: LO
+- name: LCF_vvh_zz_500GeV_4ab
+  order: LO
+- name: LCF_ww_500GeV_4ab
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_4ab_neg80_neg30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_4ab_neg80_pos30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_4ab_pos80_neg30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_4ab_pos80_pos30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_4ab_neg80_neg30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_4ab_neg80_pos30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_4ab_pos80_neg30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_4ab_pos80_pos30
+  order: LO
+- name: LCF_zh_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zh_aa_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zh_bb_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zh_cc_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zh_gg_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zhh_500GeV_4ab
+  order: LO
+- name: LCF_zh_mumu_500GeV_4ab
+  order: LO
+- name: LCF_zh_tautau_500GeV_4ab
+  order: LO
+- name: LCF_zh_ww_500GeV_4ab
+  order: NLO_EW
+- name: LCF_zh_zz_500GeV_4ab
+  order: NLO_EW
+- name: LCF_bb_500GeV_8ab
+  order: LO
+- name: LCF_bb_Afb_500GeV_8ab
+  order: LO
+- name: LCF_Brw_500GeV_8ab
+  order: LO
+- name: LCF_cc_500GeV_8ab
+  order: LO
+- name: LCF_cc_Afb_500GeV_8ab
+  order: LO
+- name: LCF_ee_500GeV_8ab
+  order: LO
+- name: LCF_ee_Afb_500GeV_8ab
+  order: LO
+- name: LCF_mumu_500GeV_8ab
+  order: LO
+- name: LCF_mumu_Afb_500GeV_8ab
+  order: LO
+- name: LCF_tautau_500GeV_8ab
+  order: LO
+- name: LCF_tautau_Afb_500GeV_8ab
+  order: LO
+- name: LCF_tth_500GeV_8ab
+  order: LO
+- name: LCF_tt_wbwb_500GeV_8ab_neg80_neg30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_8ab_neg80_pos30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_8ab_pos80_neg30
+  order: LO
+- name: LCF_tt_wbwb_500GeV_8ab_pos80_pos30
+  order: LO
+- name: LCF_vvh_aa_500GeV_8ab
+  order: LO
+- name: LCF_vvh_bb_500GeV_8ab
+  order: LO
+- name: LCF_vvh_cc_500GeV_8ab
+  order: LO
+- name: LCF_vvh_gg_500GeV_8ab
+  order: LO
+- name: LCF_vvhh_500GeV_8ab
+  order: LO
+- name: LCF_vvh_mumu_500GeV_8ab
+  order: LO
+- name: LCF_vvh_tautau_500GeV_8ab
+  order: LO
+- name: LCF_vvh_ww_500GeV_8ab
+  order: LO
+- name: LCF_vvh_zz_500GeV_8ab
+  order: LO
+- name: LCF_ww_500GeV_8ab
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_8ab_neg80_neg30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_8ab_neg80_pos30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_8ab_pos80_neg30
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_500GeV_8ab_pos80_pos30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_8ab_neg80_neg30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_8ab_neg80_pos30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_8ab_pos80_neg30
+  order: LO
+- name: LCF_ww_semilep_optim_obs_500GeV_8ab_pos80_pos30
+  order: LO
+- name: LCF_zh_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_aa_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_bb_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_cc_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_gg_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zhh_500GeV_8ab
+  order: LO
+- name: LCF_zh_mumu_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_tautau_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_ww_500GeV_8ab
+  order: NLO_EW
+- name: LCF_zh_zz_500GeV_8ab
+  order: NLO_EW
+- name: LCF_bb_1000GeV
+  order: LO
+- name: LCF_bb_Afb_1000GeV
+  order: LO
+- name: LCF_cc_1000GeV
+  order: LO
+- name: LCF_cc_Afb_1000GeV
+  order: LO
+- name: LCF_ee_1000GeV
+  order: LO
+- name: LCF_ee_Afb_1000GeV
+  order: LO
+- name: LCF_mumu_1000GeV
+  order: LO
+- name: LCF_mumu_Afb_1000GeV
+  order: LO
+- name: LCF_tautau_1000GeV
+  order: LO
+- name: LCF_tautau_Afb_1000GeV
+  order: LO
+- name: LCF_tth_1000GeV
+  order: LO
+- name: LCF_tt_wbwb_1000GeV_neg80_neg20
+  order: LO
+- name: LCF_tt_wbwb_1000GeV_neg80_pos20
+  order: LO
+- name: LCF_tt_wbwb_1000GeV_pos80_neg20
+  order: LO
+- name: LCF_tt_wbwb_1000GeV_pos80_pos20
+  order: LO
+- name: LCF_vvh_aa_1000GeV
+  order: LO
+- name: LCF_vvh_bb_1000GeV
+  order: LO
+- name: LCF_vvh_cc_1000GeV
+  order: LO
+- name: LCF_vvh_gg_1000GeV
+  order: LO
+- name: LCF_vvhh_1000GeV
+  order: LO
+- name: LCF_vvh_mumu_1000GeV
+  order: LO
+- name: LCF_vvh_tautau_1000GeV
+  order: LO
+- name: LCF_vvh_ww_1000GeV
+  order: LO
+- name: LCF_vvh_zz_1000GeV
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_1000GeV_neg80_neg20
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_1000GeV_neg80_pos20
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_1000GeV_pos80_neg20
+  order: LO
+- name: LCF_ww_leptonic_optim_obs_1000GeV_pos80_pos20
+  order: LO
+- name: LCF_ww_semilep_optim_obs_1000GeV_neg80_neg20
+  order: LO
+- name: LCF_ww_semilep_optim_obs_1000GeV_neg80_pos20
+  order: LO
+- name: LCF_ww_semilep_optim_obs_1000GeV_pos80_neg20
+  order: LO
+- name: LCF_ww_semilep_optim_obs_1000GeV_pos80_pos20
+  order: LO
+- name: LEP1_EWPOs_2006
+  order: LO
+- name: LEP_Bhabha_2013
+  order: LO
+- name: LEP_Brw_2013
+  order: LO
+- name: LEP_eeWW_182GeV
+  order: LO
+- name: LEP_eeWW_189GeV
+  order: LO
+- name: LEP_eeWW_198GeV
+  order: LO
+- name: LEP_eeWW_206GeV
+  order: LO
+- name: LEP3_240_H_HADR
+  order: NLO_EW_only_for_ZH
+- name: LEP3_240_ww_leptonic_optim_obs
+  order: LO
+- name: LEP3_240_ww_semilep_optim_obs
+  order: LO
+- name: LEP3_Brw
+  order: LO
+- name: LEP3_Rb_240GeV
+  order: LO
+- name: LEP3_Rc_240GeV
+  order: LO
+- name: LEP3_Rmu_240GeV
+  order: LO
+- name: LEP3_Rtau_240GeV
+  order: LO
+- name: LEP3_bb_Afb_240GeV
+  order: LO
+- name: LEP3_cc_Afb_240GeV
+  order: LO
+- name: LEP3_ee_Afb_240GeV
+  order: LO
+- name: LEP3_ee_240GeV
+  order: LO
+- name: LEP3_mumu_Afb_240GeV
+  order: LO
+- name: LEP3_sigmaHad_240GeV
+  order: LO
+- name: LEP3_tautau_Afb_240GeV
+  order: LO
+- name: LEP3_ww_240GeV
+  order: LO
+- name: LEP3_zh_240GeV
+  order: NLO_EW
+- name: LEP3_zh_WW_240GeV
+  order: NLO_EW
+- name: LEP3_zh_ZZ_240GeV
+  order: NLO_EW
+- name: LEP3_zh_aZ_240GeV
+  order: NLO_EW
+- name: LEP3_zh_aa_240GeV
+  order: NLO_EW
+- name: LEP3_zh_mumu_240GeV
+  order: NLO_EW
+- name: LEP3_zh_tautau_240GeV
+  order: NLO_EW
+- name: LEP3_ww_161GeV
+  order: LO
+- name: LEP3_Rb_161GeV
+  order: LO
+- name: LEP3_Rc_161GeV
+  order: LO
+- name: LEP3_Rmu_161GeV
+  order: LO
+- name: LEP3_Rtau_161GeV
+  order: LO
+- name: LEP3_sigmaHad_161GeV
+  order: LO
+- name: LEP3_bb_Afb_161GeV
+  order: LO
+- name: LEP3_cc_Afb_161GeV
+  order: LO
+- name: LEP3_mumu_Afb_161GeV
+  order: LO
+- name: LEP3_tautau_Afb_161GeV
+  order: LO
+- name: LEP3_161_ww_leptonic_optim_obs
+  order: LO
+- name: LEP3_161_ww_semilep_optim_obs
+  order: LO
+- name: LEP3_Wwidth
+  order: LO
+- name: LEP3_Zdata
+  order: LO
+external_chi2:
+  OptimalWW161:
+    path: /path/to/smefit_database/external_chi2/optimal_observables/interface_oos.py
+    scale: 161.00
+  OptimalWW240:
+    path: /path/to/smefit_database/external_chi2/optimal_observables/interface_oos.py
+    scale: 240.00
+  OptimalWW365:
+    path: /path/to/smefit_database/external_chi2/optimal_observables/interface_oos.py
+    scale: 365.00
+  Optimaltt:
+    path: /path/to/smefit_database/external_chi2/optimal_observables/interface_oos.py
+    scale: 365.00
+maxiter: 10000
+frac_remain: 0.001
+lepsilon: 0.001
+nlive: 1000
+result_path: /path/to/your/results/
+target_evidence_unc: 0.5
+target_post_unc: 0.5
+theory_path: /path/to/smefit_database/theory
+use_quad: true
+use_t0: false
+use_theory_covmat: true
+uv_couplings: true
+rge:
+ init_scale: 54000.
+ obs_scale: dynamic
+ smeft_accuracy: integrate
+ yukawa: top
+ adm_QCD: False
