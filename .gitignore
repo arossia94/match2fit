@@ -2,4 +2,5 @@
 sample_model/w1.fr
 sample_model/w1.fr
 sample_model/w1.fr
-.claude/
+.claude/*
+!.claude/agents/
