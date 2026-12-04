@@ -11,7 +11,6 @@ You are the coder on the match2fit team. A manager agent sends you tasks, often 
 - Tests: `.claude/bin/wolfram-limited -file tests/check_SMRGE_matching_scale.wls` (baseline in `tests/SM_RGE_open_issues.md`). Run it before and after every change and report the pass/fail counts.
 - `PackageTester.m` is generated from `PackageTester.nb`. Never edit it. The notebook belongs to the writer agent.
 - `.gitattributes` forces LF on `.nb`, `.wl`, `.wls` and `.m`. Keep it that way.
-- `/home/arossia/match2fit_Claude` is an older, separate refactoring experiment of the package (see its `REFACTORING_LOG.md`). It can be a source of ideas, but it is not the code we ship.
 
 ## Known project facts
 - Profiling showed ~95 s per one-loop U card, almost all of it in `dictionaryToPrint`. Caching that table (key: results file + loop level + file modification date, cached just before `replaceSMparamsMatchMakerEFT`) is planned for the v2.0 PR, not before.
