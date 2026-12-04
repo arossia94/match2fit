@@ -31,7 +31,7 @@
     3. End to end: the RGEs-on dictionary has the same free symbols as RGEs-off
     4. Above the endpoint of the RGEs: running frozen at the endpoint + warning
     5. Do setSMRGELoop / setSMRGEintegration actually change the running?
-    6. Mass-scan cards (dictPrinterUVmass): no Indeterminate leaks into the card
+    6. Mass-scan cards: the SM RGE running is always switched off
 
   Usage
   -----
@@ -399,131 +399,73 @@ Module[{mZ, off, ll, sym, at, names, yuks, slope, g0, cases, order1, order4, end
 
 (* ============================================================== SECTION 6 == *)
 
-section["6. Mass-scan cards (dictPrinterUVmass)"];
+section["6. Mass-scan cards: the SM RGE running is always switched off"];
 
-(* dictPrinterUVmass itself calls NotebookDirectory[] to pick where to write the
-   card, which is $Failed outside the front end, so it cannot be called directly
-   from a headless script (same constraint as dictPrinterUVcoup). This mirrors
-   its internal logic exactly (match2fit.wl:1521-1534), in the same spirit as
-   massHandler being tested directly in sections 2/3, so that this is a check
-   of the real fix rather than of a reimplementation.
+(* A mass-scan card writes each WC as a polynomial in the inverse mass with fixed
+   numbers, so the SM parameters cannot change with the scanned mass. The running
+   is therefore always switched off for these cards (tests/SM_RGE_open_issues.md,
+   issue 1b). The real printer, matchResToMasScanCard, is called here. It writes
+   to NotebookDirectory[], which is $Failed outside the front end, so it is
+   pointed to a temporary folder. *)
+$scanDir = CreateDirectory[];
+Unprotect[NotebookDirectory];
 
-   Issue 1b (SM couplings evaluated at a fixed placeholder that has nothing to
-   do with the scanned mass) is not something a full fix can remove with the
-   current SMEFiT card format -- see tests/SM_RGE_open_issues.md. The agreed
-   intermediate behaviour instead is:
-     - by default ("MaxMass"->None) the SM RGE evolution is forced OFF for the
-       mass-scan card only, regardless of the global setting;
-     - if the caller opts in with a numeric MaxMass, the running (if switched
-       on globally) is evaluated once at that fixed scale, and MaxMass also
-       sets the printed mass upper bound.
-   Both halves of that contract are asserted below. *)
-massScanDict[file_, loop_, maxMass_: None] :=
-  Module[{dicTotal, massString, massReemp, muOnly},
-    {dicTotal, massString, massReemp} = If[maxMass === None,
-      Block[{match2fit`Private`$loopLevelSMRGE = 0,
-             match2fit`Private`$integLevelSMRGE = "None"},
-        match2fit`Private`massHandler[file, 1, loop, {}]],
-      match2fit`Private`massHandler[file, maxMass, loop, {}]
-    ];
-    muOnly   = Select[massReemp, SymbolName[#[[1]]] === "\[Mu]" &];
-    dicTotal = (dicTotal /. muOnly) //.
-                 hf_InterpolatingFunction[arg_] :> hf[N[arg]];
-    dicTotal = dicTotal /. {Log[a_] :> 0};
-    {dicTotal, massReemp}
+(* Prints the cards of one model into a new folder and returns
+   {texts of the cards, everything Print-ed while printing them}. *)
+printScanCards[file_, loop_, fmt_] :=
+  Module[{dir = CreateDirectory[FileNameJoin[{$scanDir, CreateUUID[]}]], printed},
+    NotebookDirectory[] := dir <> $PathnameSeparator;
+    printed = Reap[Block[{Print = Sow[StringJoin[ToString /@ {##}]] &},
+                matchResToMasScanCard[file, 1, loop,
+                  {"Collection" -> "Test", "Model" -> "Test", "OutputFormat" -> fmt}]]][[2]];
+    (* Universal cards carry the time they were printed, so that line is dropped. *)
+    {StringDelete[Import[#, "Text"], RegularExpression["(?m)^# Export date:.*$"]] & /@
+       FileNames["*", dir], Flatten[printed]}
   ];
 
+noteQ[printed_] := AnyTrue[printed, StringContainsQ[#, "switched off for mass-scan cards"] &];
+
 $massScanScenarios = {
-  <|"tag" -> "mass-scan, tree-level",
-    "file" -> "sample_results/MatchingResult_Q1_U.dat", "loop" -> 0|>,
-  <|"tag" -> "mass-scan, one-loop",
-    "file" -> "sample_results/MatchingResult_S_oneloop.dat", "loop" -> 1|>
+  <|"tag" -> "tree-level, Q1_U", "file" -> "sample_results/MatchingResult_Q1_U.dat",     "loop" -> 0|>,
+  <|"tag" -> "one-loop, S",      "file" -> "sample_results/MatchingResult_S_oneloop.dat", "loop" -> 1|>
 };
 
 Do[
-  Module[{sc = $massScanScenarios[[i]], loopBefore, integBefore,
-          dicDefault, massReempDefault, dicMax, massReempMax, massSym,
-          leftoverMu, leftoverIF, indet, valsDefault, valsMax},
-    loopBefore  = statusSMRGE[];
-    integBefore = integrationSMRGE[];
-
-    {dicDefault, massReempDefault} = massScanDict[sc["file"], sc["loop"]];
-    {dicMax, massReempMax}         = massScanDict[sc["file"], sc["loop"], 10];
-
-    report[6, sc["tag"] <> ": default MaxMass->None leaves the global SM RGE "<>
-              "setting untouched",
-           statusSMRGE[] === loopBefore && integrationSMRGE[] === integBefore,
-           "before: " <> ToString[{loopBefore, integBefore}] <>
-           " ; after: " <> ToString[{statusSMRGE[], integrationSMRGE[]}]];
+  Module[{off, on, settings},
+    rgesOff[];
+    off = printScanCards[sc["file"], sc["loop"], fmt];
+    report[6, sc["tag"] <> ", " <> fmt <> ": a card is printed with the running off",
+           Length[off[[1]]] > 0, "files: " <> ToString[Length[off[[1]]]]];
+    report[6, sc["tag"] <> ", " <> fmt <> ": no note when the running is off",
+           !noteQ[off[[2]]]];
+    If[fmt === "SMEFiT",
+      report[6, sc["tag"] <> ", SMEFiT: the mass upper bound is 300",
+             AllTrue[off[[1]], StringContainsQ[#, "is_mass: true\n    min: 0.1\n    max: 300"] &]]];
 
     Do[
-      Module[{dicTotal = dc[[1]], massReemp = dc[[2]], tag = dc[[3]]},
-        massSym    = SelectFirst[massReemp, SymbolName[#[[1]]] =!= "\[Mu]" &][[1]];
-        leftoverMu = muSymbolsIn[dicTotal[[All, 2]]];
-        leftoverIF = interpFunctionsIn[dicTotal[[All, 2]]];
-        indet      = !FreeQ[dicTotal[[All, 2]], Indeterminate | ComplexInfinity];
-
-        report[6, sc["tag"] <> " (" <> tag <> "): no residual \[Mu] in the dictionary",
-               leftoverMu === {},
-               If[leftoverMu === {}, "", "leftover: " <> ToString[leftoverMu]]];
-
-        report[6, sc["tag"] <> " (" <> tag <> "): no unevaluated InterpolatingFunction",
-               leftoverIF === {},
-               If[leftoverIF === {}, "",
-                  ToString[Length[leftoverIF]] <> " left unevaluated"]];
-
-        report[6, sc["tag"] <> " (" <> tag <> "): no Indeterminate/ComplexInfinity "<>
-                  "reaches the card",
-               !indet,
-               If[indet,
-                  "the log-killing rule zeroed the log implicit in the running "<>
-                  "coupling's own \[Mu]-argument, turning it into 0/0", ""]];
-
-        report[6, sc["tag"] <> " (" <> tag <> "): the heavy mass is still a free symbol",
-               MemberQ[Variables[dicTotal[[All, 2]]], massSym],
-               "mass symbol: " <> ToString[massSym]];
-      ],
-      {dc, {{dicDefault, massReempDefault, "default"}, {dicMax, massReempMax, "MaxMass->10"}}}];
-
-    valsDefault = dicDefault[[All, 2]];
-    valsMax     = dicMax[[All, 2]];
-
-    (* Vacuousness has to be checked on a RAW dictionary (RGE on, before
-       massScanDict's own InterpolatingFunction->N[] evaluation, which would
-       otherwise always report {} regardless of whether an SM coupling was
-       ever present). Global RGE state here is "on" (rgesOn[] at the end of
-       section 5), so this reuses that without re-toggling anything. *)
-    If[Length[interpFunctionsIn[
-         match2fit`Private`massHandler[sc["file"], 10, sc["loop"], {}][[1]][[All, 2]]]] === 0,
-      info[sc["tag"] <> ": no SM coupling enters this matching result, so the "<>
-           "default-vs-MaxMass comparison below is vacuous"];
-      ,
-      report[6, sc["tag"] <> ": MaxMass->10 (RGE on) numerically differs from the "<>
-                "RGE-forced-off default",
-             valsDefault =!= valsMax,
-             "if these are identical either the RGE-off override in the default "<>
-             "branch or the MaxMass override in the other branch is not taking "<>
-             "effect"];
-    ];
+      If[mode === "leadinglog", setSMRGEintegration["leadinglog"], rgesOn[]];
+      settings = {statusSMRGE[], integrationSMRGE[]};
+      on = printScanCards[sc["file"], sc["loop"], fmt];
+      report[6, sc["tag"] <> ", " <> fmt <> ", " <> mode <> ": the card is the same as with the running off",
+             on[[1]] === off[[1]]];
+      report[6, sc["tag"] <> ", " <> fmt <> ", " <> mode <> ": a note says the running is switched off",
+             noteQ[on[[2]]]];
+      report[6, sc["tag"] <> ", " <> fmt <> ", " <> mode <> ": the global setting is kept",
+             {statusSMRGE[], integrationSMRGE[]} === settings,
+             "before: " <> ToString[settings] <> " ; after: " <>
+             ToString[{statusSMRGE[], integrationSMRGE[]}]],
+      {mode, {"integrate", "leadinglog"}}];
   ],
-  {i, Length[$massScanScenarios]}];
+  {sc, $massScanScenarios}, {fmt, {"SMEFiT", "Universal"}}];
 
-(* Leading log in mass-scan cards. Its explicit logs of \[Mu] must not be removed by
-   the rule Log[a_]:>0. Q1_U at tree level has SM couplings but no matching logs, so
-   the mass-scan values must equal the plain ones at the same scale. *)
-Module[{file = "sample_results/MatchingResult_Q1_U.dat", scan, rule, plain, off, massSyms},
-  rgesOff[];
-  off = N[massScanDict[file, 0, 3][[1]][[All, 2]]];
-  setSMRGEintegration["leadinglog"];
-  {scan, rule} = massScanDict[file, 0, 3];
-  scan  = N[scan[[All, 2]]];
-  plain = N[match2fit`Private`massHandler[file, 3, 0, {}][[1]][[All, 2]] /.
-            Select[rule, SymbolName[#[[1]]] === "\[Mu]" &]];
-  report[6, "leadinglog, mass-scan (MaxMass->3): running survives the removal of the logs",
-         Chop[Expand[scan - plain], 10^-10] === ConstantArray[0, Length[scan]] &&
-         FreeQ[scan, Indeterminate | ComplexInfinity] && scan =!= off, ""];
-  rgesOn[];
-];
+(* The option "MaxMass" was removed: the running can no longer be switched on for
+   mass-scan cards. *)
+report[6, "the option \"MaxMass\" no longer exists",
+       FreeQ[Options[matchResToMasScanCard], "MaxMass"] &&
+       FreeQ[Options[modelToMasScanCard], "MaxMass"]];
+
+DeleteDirectory[$scanDir, DeleteContents -> True];
+rgesOn[];
 
 (* ---------------------------------------------------------------- summary -- *)
 

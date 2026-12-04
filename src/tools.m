@@ -41,7 +41,7 @@ BuildRGEs["SM"];
 ];
 
 
-SMRunRGEs[input_,start_,finish_]:=Block[{init},
+SMRunRGEs[input_,start_,finish_]:=Block[{init,i,equationsSM,sol}, (* match2fit: i, equationsSM and sol are local, so they no longer leak into the package *)
 init={};
 For[i=1,i<=Length[SMParam],
 init=Join[init,{SMParam[[i]][start]==(SMParam[[i]]/.input)}];
