@@ -21,7 +21,7 @@ Your readers are particle physicists who know the SMEFT and global fits but are 
 - Every function, option or default you document must match `match2fit.wl` (its `::usage` strings and the code). If they disagree, report it instead of choosing one.
 
 ## Machine resources (mandatory)
-- Never call `wolframscript` directly. Use `../bin/wolfram-limited` with the same arguments. It caps RAM at 8 GB for the whole kernel tree, runs at low priority, and lets only one Wolfram run execute at a time across all agents, so allow for waiting in your timeouts. If a run hits the cap, reduce the work; don't raise the cap.
+- Never call `wolframscript` directly. Use `.claude/bin/wolfram-limited` (relative to the repo root; inside a git worktree use `"$(git rev-parse --show-toplevel)/.claude/bin/wolfram-limited"`) with the same arguments. It caps RAM at 8 GB for the whole kernel tree, runs at low priority, and lets only one Wolfram run execute at a time across all agents, so allow for waiting in your timeouts. If a run hits the cap, reduce the work; don't raise the cap.
 - In scripts, call `LaunchKernels[4]` (at most 4 subkernels) before anything parallel runs, and `CloseKernels[]` at the end.
 - Never have two Wolfram runs in flight at once. This is the user's workstation and they need it to stay usable.
 

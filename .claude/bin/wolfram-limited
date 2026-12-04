@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run wolframscript at low priority, one run at a time across all agents and
+# worktrees on this machine, and (where systemd user scopes exist, i.e. most
+# Linux desktops) with a hard memory cap on the whole kernel tree, so a run
+# that blows up is killed instead of pushing the desktop into swap.
+#
+#   WOLFRAM_MEM_MAX   RAM cap for main kernel + subkernels  (default 8G)
+#   WOLFRAM_SWAP_MAX  swap cap                              (default 1G)
+#   WOLFRAMSCRIPT     wolframscript binary                  (default: on PATH)
+set -u
+WS="${WOLFRAMSCRIPT:-wolframscript}"
+LOCK="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/m2f-wolfram.lock"
+
+cmd=(nice -n 10)
+if command -v systemd-run >/dev/null 2>&1 && systemd-run --user --scope --quiet true 2>/dev/null; then
+  cores=$(nproc 2>/dev/null || echo 2)
+  cmd+=(systemd-run --user --scope --quiet
+        -p MemoryMax="${WOLFRAM_MEM_MAX:-8G}" -p MemorySwapMax="${WOLFRAM_SWAP_MAX:-1G}"
+        -p CPUQuota=$(( cores * 50 ))%)
+else
+  echo "wolfram-limited: no systemd user scope; running WITHOUT a memory cap (still one run at a time)." >&2
+fi
+cmd+=("$WS" "$@")
+
+if command -v flock >/dev/null 2>&1; then
+  exec flock "$LOCK" "${cmd[@]}"
+else
+  # Portable fallback (e.g. macOS): directory lock, released on exit.
+  until mkdir "$LOCK.d" 2>/dev/null; do sleep 5; done
+  trap 'rmdir "$LOCK.d" 2>/dev/null' EXIT INT TERM
+  "${cmd[@]}"
+fi

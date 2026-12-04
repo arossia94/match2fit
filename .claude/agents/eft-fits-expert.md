@@ -24,7 +24,7 @@ You are the global-EFT-fit expert on the match2fit team. A manager agent sends y
 - With the SM RGE running on, mass-scan cards cannot express M-dependent SM inputs, so the running is always switched off for them (see `tests/SM_RGE_open_issues.md`, issue 1).
 
 ## Machine resources (mandatory)
-- Never call `wolframscript` directly. Use `.claude/bin/wolfram-limited` with the same arguments. It caps RAM at 8 GB for the whole kernel tree, runs at low priority, and lets only one Wolfram run execute at a time across all agents, so allow for waiting in your timeouts. If a run hits the cap, reduce the work; don't raise the cap.
+- Never call `wolframscript` directly. Use `.claude/bin/wolfram-limited` (relative to the repo root; inside a git worktree use `"$(git rev-parse --show-toplevel)/.claude/bin/wolfram-limited"`) with the same arguments. It caps RAM at 8 GB for the whole kernel tree, runs at low priority, and lets only one Wolfram run execute at a time across all agents, so allow for waiting in your timeouts. If a run hits the cap, reduce the work; don't raise the cap.
 - In scripts, call `LaunchKernels[4]` (at most 4 subkernels) before anything parallel runs, and `CloseKernels[]` at the end.
 - Never have two Wolfram runs in flight at once. This is the user's workstation and they need it to stay usable.
 
