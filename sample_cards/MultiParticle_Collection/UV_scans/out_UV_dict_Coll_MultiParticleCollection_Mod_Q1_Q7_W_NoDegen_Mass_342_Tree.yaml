@@ -10,7 +10,7 @@ UV masses : [MQ1, MQ7, MWti]
 # Loop level of the results : Tree
 # ~~~~~~~~~~~~~~~~~~~~~~
 # Setting of the UV mass in TeV:
-m : {3., 4.5, 2.5} # TeV
+m : [3., 4.5, 2.5] # TeV
 # ~~~~~~~~~~~~~~~~~~~~~~
 # Expressions for all the WCs in SMEFiT basis
 cpG : [{gWtiH: [0.,0],gWLf11: [1,0],gWLf22: [1,0],gWLf33: [1,0],gWqf33: [1,0],lamQ1uf3: [1,0],lamQ7f33: [1,0]}]

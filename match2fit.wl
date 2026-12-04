@@ -23,11 +23,13 @@ and masses of the UV model and returns a list with them.";
 matchResToUVscanCard::usage = "matchResToUVscanCard[matchResFile,mass,looporder,OptionalArguments] reads the file matchResFile and
 prints the run card for a fit on the UV couplings and the card that defines the corresponding UV invariants. It also takes mandatorily a value for the mass of the UV particles which is applied only 
 when producing the run cards. The looporder argument indicates at which loop level the results must be read. It is inconsequential if the source file contains tree-level results only. The OptionalArguments 
-are \"UVFlavourAssumption\", \"Collection\" and \"Model\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\"}.
+are \"UVFlavourAssumption\", \"Collection\", \"Model\", \"DegenerateMasses\", \"OutputFormat\", \"UVinvariants\" and \"SMEFiTBaseRuncard\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\",\"DegenerateMasses\"->\"False\",\"OutputFormat\"->\"Universal\",\"UVinvariants\"->\"True\",\"SMEFiTBaseRuncard\"->Automatic}.
+\"OutputFormat\" chooses the output: \"Universal\" (default) prints the pseudo-SMEFiT dictionary out_UV_dict_*.yaml; \"SMEFiT\" prints the run card of the old SMEFiT, SMEFiT_runcard_*.yaml; \"SMEFiTv2\" prints the run card of the new SMEFiT, SMEFiTv2_runcard_*.yaml, in which the WCs are expressions (expr, vars) of the UV couplings, the couplings have uniform priors and the run is a joint UltraNest fit, and an InvarsFit_*.py file that reads the posterior of such a fit. Any other value is an error. The data block of the SMEFiTv2 card (datasets, paths, external chi2, use_quad, use_t0) is copied from the base runcard given by \"SMEFiTBaseRuncard\" (Automatic: utilities/base_runcard_FCCee_v2.yaml of the package). A SMEFiTv2 card stops with an error if a UV coupling name is not a plain identifier, or is a Python keyword, a YAML bool/null word, a function of the SMEFiT expressions or a SMEFiT operator name.
 The WCs may contain negative integer powers of the UV couplings (e.g. 1/g^2 in composite Higgs models); they are written as terms with negative exponents. In that case the UV invariants are not computed.
 A WC that is not a sum of integer powers of the UV couplings stops the card with an error.";
 matchResToMasScanCard::usage = "matchResToMasScanCard[matchResFile,UVcoup,looplevel,OptionalArguments] takes the matching results in matchResFile at looplevel order and prints the card required to run a \[Chi]^2 scan as a function of the heavy mass of the model with SMEFiT.
-The optional arguments are \"UVFlavourAssumption\", \"Collection\", \"Model\", \"DegenerateMasses\" (\"True\" by default since mass scans are intended to be along a single mass), \"OutputFormat\" (\"Universal\" by default).
+The optional arguments are \"UVFlavourAssumption\", \"Collection\", \"Model\", \"DegenerateMasses\" (\"True\" by default since mass scans are intended to be along a single mass), \"OutputFormat\" (\"Universal\" by default) and \"SMEFiTBaseRuncard\" (Automatic by default).
+\"OutputFormat\" chooses the output: \"Universal\" (default) prints the pseudo-SMEFiT dictionary out_UV_MasScan_dict_*.yaml; \"SMEFiT\" prints the run card of the old SMEFiT, SMEFiT_runcard_MassScan_*.yaml; \"SMEFiTv2\" prints the run card of the new SMEFiT, SMEFiTv2_runcard_MassScan_*.yaml, for its mass_scan_table action, with the WCs written as expressions of the mass m in TeV. A SMEFiTv2 mass scan needs exactly one UV mass. Any other value is an error. The data block of the SMEFiTv2 card is copied from the base runcard given by \"SMEFiTBaseRuncard\" (Automatic: utilities/base_runcard_FCCee_v2.yaml of the package).
 The SM RGE running is always switched off for mass-scan cards, whatever the setting of setSMRGELoop and setSMRGEintegration. The card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot change with the scanned mass. The global setting is not changed.
 WCs with negative powers of the UV couplings are allowed, as long as UVcoup is not 0.";
 flavourSymChecker::usage = "flavourSymChecker[matchResFile, OptionalArguments] reads the file matchResFile and checks if the matching result fulfils the SMEFiT flavour symmetry. If not, it indicates the first dimension-6 WC for which it found a symmetry violation.
@@ -36,11 +38,13 @@ flavourSolver::usage = "flavourSolver[matchResFile, OptionalArguments] reads the
 The optional argument is \"UVFlavourAssumption\", through which one can impose restrictions on the UV couplings and SM yukawas that might lead to simpler and fewer solutions."
 modelToUVscanCard::usage = "modelToUVscanCard[directory,model,mass,looporder,OptionalArguments] reads the file directory\\model.fr (usually the input directory already contains
 the \), runs MMEFT to add that model to the SM and match it onto SMEFT at looporder level, reads the results and prints the run card for a fit on the UV couplings and the card that defines the corresponding UV invariants.
-It also takes mandatorily a value for the mass of the UV particles which is applied only when producing the run cards. The OptionalArguments are \"UVFlavourAssumption\" and \"Collection\". 
-An example of how to set them, using their default value is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\"}.";
+It also takes mandatorily a value for the mass of the UV particles which is applied only when producing the run cards. The OptionalArguments are \"UVFlavourAssumption\", \"Collection\", \"OutputFormat\", \"QGRAFPath\" and \"SMEFiTBaseRuncard\". 
+An example of how to set them, using their default value is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"OutputFormat\"->\"Universal\",\"QGRAFPath\"->\"\",\"SMEFiTBaseRuncard\"->Automatic}.
+\"OutputFormat\" and \"SMEFiTBaseRuncard\" work as in matchResToUVscanCard; an unknown \"OutputFormat\" is an error, reported before the matching is run.";
 modelToMasScanCard::usage = "modelToMasScanCard[directory,model,UVcoup,looporder,OptionalArguments] reads the file directory\\model.fr (usually the input directory already contains
 the \), runs MMEFT to add that model to the SM and match it onto SMEFT at looporder level, reads the results and prints a mass scan card by executing matchResToMasScanCard. All the UV couplings that do not vanish after applying the UVFlavourAssumptions (optional argument)
-are set to the numerical value UVcoup. Other optional arguments are \"Collection\", \"OutputFormat\" (\"Universal\" by default), \"DegenerateMasses\" (\"True\" by default since mass scans are usually along a single mass) and \"QGRAFPath\". As in matchResToMasScanCard, the SM RGE running is always switched off for mass-scan cards."
+are set to the numerical value UVcoup. Other optional arguments are \"Collection\", \"OutputFormat\" (\"Universal\" by default), \"DegenerateMasses\" (\"True\" by default since mass scans are usually along a single mass), \"QGRAFPath\" and \"SMEFiTBaseRuncard\" (Automatic by default). As in matchResToMasScanCard, the SM RGE running is always switched off for mass-scan cards.
+\"OutputFormat\" (\"Universal\", \"SMEFiT\" or \"SMEFiTv2\") and \"SMEFiTBaseRuncard\" work as in matchResToMasScanCard; an unknown \"OutputFormat\" is an error, reported before the matching is run."
 dictionaryToPrint::usage = "TEST ONLY"
 printNameWCs::usage= "TEST ONLY"
 replaceSMparamsMatchMakerEFT::usage="TEST ONLY"
@@ -1462,11 +1466,125 @@ Print["WARNING, couldn't find any solution for the UV couplings in terms of the 
 
 
 (* ::Subsection:: *)
+(*Output formats and SMEFiTv2 (new SMEFiT) helpers*)
+
+
+(*/// Values of the option "OutputFormat". "Universal": pseudo-SMEFiT dictionary out_UV_*dict*.yaml; "SMEFiT": run card of the old SMEFiT (smefit_release); "SMEFiTv2": run card of the new SMEFiT.
+An unknown value is an error, checked before any matching result is read: a typo must not silently give another format. ///*)
+$outputFormats={"Universal","SMEFiT","SMEFiTv2"};
+outputFormatQ[fmt_]:=If[MemberQ[$outputFormats,fmt],True,
+Print["ERROR: unknown \"OutputFormat\" "<>ToString[InputForm[fmt]]<>". The allowed values are \"Universal\" (default), \"SMEFiT\" (old SMEFiT) and \"SMEFiTv2\" (new SMEFiT). No card was printed."];False];
+(**)
+(*/// Directory of the package, captured at load time. The default base runcard of the SMEFiTv2 cards is utilities/base_runcard_FCCee_v2.yaml in it. ///*)
+$m2fPackageDir=DirectoryName[$InputFileName];
+(**)
+(*/// PHYSICS DEFAULTS OF THE "SMEFiTv2" CARDS, all in one place. They are not confirmed yet: check them before using the cards for physics.
+The data block (dataset list and orders, use_quad, use_t0, use_theory_covmat, theory_cov, external chi2) is not here: it is copied from the base runcard, utilities/base_runcard_FCCee_v2.yaml unless the option "SMEFiTBaseRuncard" says otherwise.
+The prior ranges of the UV couplings come from uvCouplingPriors, as in the "SMEFiT" cards: [-100,100], or [$minNegPowerCoupling,100] for a coupling with negative powers. ///*)
+$smefitV2Defaults=<|
+"UVBaseline"->0.,(* baseline_value of a UV coupling *)
+"NegPowerBaseline"->1.,(* baseline_value of a UV coupling with negative powers, whose prior excludes 0 *)
+"MassPrior"->{0.1,300.},(* TeV. Uniform prior of the mass m of a mass scan, i.e. the range scanned by mass_scan_table *)
+"MassBaseline"->1.,(* TeV *)
+"MassScanPoints"->50,(* chi2_scan_settings: n_points of mass_scan_table *)
+"RGE"->{"obs_scale: dynamic","smeft_accuracy: integrate","yukawa: top","adm_QCD: false"},(* rge block, after init_scale *)
+"UltraNest"->{"min_num_live_points: 1000","dlogz: 0.5","dKL: 0.5","frac_remain: 0.001","Lepsilon: 0.001","max_num_improvement_loops: 0"}(* ultranest_settings: Run_settings of the UV-scan cards *)
+|>;
+(**)
+(*/// Number in a SMEFiTv2 card: numToYAML of a machine real, with a digit after the dot (100.0, 1.0e-6), as the Python reference writer m2f_v2.yaml_float.
+Integers and arbitrary-precision numbers are converted to machine reals first: an arbitrary-precision number would print a backtick. ///*)
+v2Num[x_]:=Block[{y=N[x]},
+If[!MachineNumberQ[y],y=SetPrecision[y,MachinePrecision]];
+If[!(Head[y]===Real),Print["ERROR: "<>ToString[InputForm[x]]<>" is not a finite real number and can't be written in a SMEFiTv2 card."];Return["NaN"]];
+StringReplace[numToYAML[y],{"."~~EndOfString->".0",".e"->".0e"}]];
+(**)
+(*/// Double-quoted YAML string. ///*)
+yamlQuoted[s_]:="\""<>StringReplace[ToString[s],{"\\"->"\\\\","\""->"\\\""}]<>"\"";
+(**)
+(*/// Names that a parameter (UV coupling) of a SMEFiTv2 card can't take: SMEFiT writes the WCs as Python lambdas of the parameters (expr, vars), and the parameters are keys of the coefficients block.
+Python keywords (soft ones included), the functions of the smefit expr namespace (smefit/core.py), the words that YAML 1.1 loaders such as PyYAML may read as bool or null (compared in lower case),
+and the SMEFiT operator names (the 118 keys of SMEFIT_TO_WARSAW in smefit/wcxf.py; the WCs printed in the card are added at the call). ///*)
+$pythonKeywords={"False","None","True","and","as","assert","async","await","break","class","continue","def","del","elif","else","except","finally","for","from","global","if","import","in","is","lambda","nonlocal","not","or","pass","raise","return","try","while","with","yield","_","case","match","type"};
+$smefitExprNames={"abs","sqrt","exp","log","sin","cos","tan","pi"};
+$yamlSpecialWords={"yes","no","on","off","true","false","null","y","n","~"};
+$smefitOperatorNames={"O11qq","O13qq","O1dt","O1qd","O1qt","O1qu","O1ut","O3pQ3","O3pl1","O3pl2","O3pl3","O3pq","O81qq","O83qq","O8dt","O8qd","O8qt","O8qu","O8ut","OQQ1","OQQ8","OQe","OQl13","OQl1M","OQl23","OQl2M","OQl33","OQl3M","OQmu","OQt1","OQt8","OQta","OWWW","Obb","Obp","Ocp","Oeb","Oed","Oee1111","Oee1122","Oee1133","Oee2222","Oee2233","Oee3333","Oeu","Ol1b","Ol1d","Ol1u","Ol2b","Ol2d","Ol2u","Ol3b","Ol3d","Ol3u","Ole1111","Ole1122","Ole1133","Ole2211","Ole2222","Ole2233","Ole3311","Ole3322","Ole3333","Oll1111","Oll1122","Oll1133","Oll1221","Oll1331","Oll2222","Oll2233","Oll2332","Oll3333","Omub","Omud","Omup","Omuu","Op","OpB","OpBox","OpD","OpG","OpQM","OpW","OpWB","Opdi","Ope","Opl1","Opl2","Opl3","Opmu","OpqMi","Opt","Opta","Opui","Oqe","Oql13","Oql1M","Oql23","Oql2M","Oql33","Oql3M","Oqmu","Oqta","OtG","OtW","OtZ","Otab","Otad","Otap","Otau","Ote","Otl1","Otl2","Otl3","Otmu","Otp","Ott1","Otta"};
+(*/// Problems with the parameter name, as a list of strings ({} if the name is fine). opNames are the WC names of the card. ///*)
+smefitV2NameProblems[name_String,opNames_List]:=Which[
+!StringMatchQ[name,RegularExpression["[A-Za-z_][A-Za-z0-9_]*"]],{"'"<>name<>"' is not a plain ASCII identifier [A-Za-z_][A-Za-z0-9_]*"},
+True,Join[
+If[MemberQ[$pythonKeywords,name],{"'"<>name<>"' is a Python keyword (SMEFiT compiles expr as a Python lambda)"},{}],
+If[MemberQ[$smefitExprNames,name],{"'"<>name<>"' shadows a function of the SMEFiT expr namespace"},{}],
+If[MemberQ[$yamlSpecialWords,ToLowerCase[name]],{"'"<>name<>"' is read as a bool or null by YAML 1.1 loaders"},{}],
+If[MemberQ[Join[$smefitOperatorNames,opNames],name],{"'"<>name<>"' is the name of a SMEFiT operator"},{}]]];
+smefitV2NameProblems[name_,opNames_List]:={ToString[InputForm[name]]<>" is not a plain ASCII identifier [A-Za-z_][A-Za-z0-9_]*"};
+(**)
+(*/// Text of the base runcard of the SMEFiTv2 cards (data_path, theory_path, datasets, external_chi2, ...), without its leading comment lines, ending with a newline, or $Failed after printing why.
+baseRuncard is Automatic (utilities/base_runcard_FCCee_v2.yaml of the package) or a path. The keys written by match2fit itself must not be in it. ///*)
+smefitV2BaseText[baseRuncard_]:=Block[{file,text,lines,bad},
+file=If[baseRuncard===Automatic,FileNameJoin[{$m2fPackageDir,"utilities","base_runcard_FCCee_v2.yaml"}],baseRuncard];
+If[!StringQ[file]||!FileExistsQ[file]||DirectoryQ[file],
+Print["ERROR: the base runcard of the SMEFiTv2 cards, "<>ToString[file]<>", doesn't exist. Set the option \"SMEFiTBaseRuncard\" to the path of a base runcard (data_path, theory_path, datasets, ...). No card was printed."];
+Return[$Failed]];
+text=ReadString[file];
+If[!StringQ[text],text=""];
+lines=StringSplit[StringDelete[text,"\r"],"\n",All];
+lines=Drop[lines,LengthWhile[lines,StringStartsQ[#,"#"]||StringTrim[#]===""&]];
+lines=Drop[lines,-LengthWhile[Reverse[lines],StringTrim[#]===""&]];
+If[lines==={},Print["ERROR: the base runcard "<>file<>" is empty. No card was printed."];Return[$Failed]];
+bad=Select[lines,StringMatchQ[#,RegularExpression["(coefficients|rge|meta|actions_|ultranest_settings|chi2_scan_settings)\\s*:.*"]]&];
+If[bad=!={},
+Print["ERROR: the base runcard "<>file<>" has the top-level key(s) "<>StringRiffle[First[StringSplit[#,":"]]&/@bad,", "]<>", which match2fit writes in the SMEFiTv2 card itself. Remove them from the base runcard. No card was printed."];
+Return[$Failed]];
+StringRiffle[lines,"\n"]<>"\n"];
+(**)
+(*/// One term of an expr: the coefficient followed by *name**(p) for each non-zero power p, in the order of names. The printed power is expSign times the power of the term (expSign=-1 for the inverse masses of the mass scans). ///*)
+smefitV2Term[{coeff_,powers_},names_,expSign_]:=v2Num[coeff]<>StringJoin[Table[If[powers[[k]]==0,"","*"<>names[[k]]<>"**("<>ToString[expSign*powers[[k]]]<>")"],{k,1,Length[names]}]];
+(**)
+(*/// Lines of the coefficients block for one WC. terms is the output of laurentTermList. A vanishing WC gives no line; a WC without any power of the parameters is written as a fixed value;
+any other WC is an expr of every parameter of the card (vars lists them all: SMEFiT single-parameter fits and scans drop a WC whose vars lacks the scanned parameter), with the constant term first. ///*)
+smefitV2WCLines[wcName_,terms_,names_,expSign_]:=Block[{constQ,const,rest},
+If[terms==={},Return[{}]];
+constQ=AllTrue[#[[2]],#==0&]&;
+const=Select[terms,constQ];
+rest=Select[terms,!constQ[#]&];
+If[rest==={},Return[{"  "<>wcName<>":","    free: false","    value: "<>v2Num[Total[const[[;;,1]]]]}]];
+{"  "<>wcName<>":","    free: false","    vars: ["<>StringRiffle[names,", "]<>"]",
+"    expr: \""<>StringRiffle[Join[If[const==={},{},{v2Num[Total[const[[;;,1]]]]}],smefitV2Term[#,names,expSign]&/@rest]," + "]<>"\""}];
+(**)
+(*/// Lines of the coefficients block for a free parameter (UV coupling or mass). ///*)
+smefitV2FreeLines[name_,{low_,high_},baseline_]:={"  "<>name<>":","    free: true","    prior: {dist: uniform, low: "<>v2Num[low]<>", high: "<>v2Num[high]<>"}","    baseline_value: "<>v2Num[baseline]};
+(**)
+(*/// Writes a SMEFiTv2 card: header comments, meta, the base runcard, the coefficients block, the rge block and the run block (runLines). ///*)
+writeSMEFiTv2Card[file_,comments_List,title_,keywords_List,baseText_,coeffLines_List,initScale_,initScaleComment_,runLines_List]:=Block[{str},
+str=OpenWrite[file];
+Scan[WriteLine[str,"# "<>#]&,comments];
+WriteLine[str,"meta:"];
+WriteLine[str,"  title: "<>yamlQuoted[title]];
+WriteLine[str,"  keywords: ["<>StringRiffle[yamlQuoted/@keywords,", "]<>"]"];
+WriteLine[str,""];
+WriteString[str,baseText];
+WriteLine[str,""];
+WriteLine[str,"coefficients:"];
+Scan[WriteLine[str,#]&,coeffLines];
+WriteLine[str,""];
+WriteLine[str,"rge:"];
+WriteLine[str,"  init_scale: "<>v2Num[initScale]<>"  # "<>initScaleComment];
+Scan[WriteLine[str,"  "<>#]&,$smefitV2Defaults["RGE"]];
+WriteLine[str,""];
+Scan[WriteLine[str,#]&,runLines];
+Close[str]];
+
+
+(* ::Subsection:: *)
 (*UV scan run card printing*)
 
 
-dictPrinterUVcoup[matchResFile_,mass_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal",uvInvar_:"True"]:=
-Block[{indFree,massString,dicTotal,dicInvar,dataSubsets,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,invarsUV,sumTerm,inverRelUV,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,uvPriors,ind2},
+dictPrinterUVcoup[matchResFile_,mass_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal",uvInvar_:"True",baseRuncard_:Automatic]:=
+Block[{indFree,massString,dicTotal,dicInvar,dataSubsets,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,invarsUV,sumTerm,inverRelUV,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,uvPriors,ind2,
+baseText,couplingNames,wcNames,nameErrors,negPowQ,coeffLines,massLabel},
+(*/// Unknown output format, or SMEFiTv2 without a base runcard: stop before reading the matching results. ///*)
+If[!outputFormatQ[outFormat],Return[$Failed]];
+If[outFormat=="SMEFiTv2",baseText=smefitV2BaseText[baseRuncard];If[baseText===$Failed,Return[$Failed]]];
 (*Load the dictionary with matching results*)
 preVarsUV=parametersListFromMatchingResult[matchResFile,looplevel][[1]];
 (*Warn once per card if the matching scale is above the highest scale of the SM RGE solution. *)
@@ -1496,9 +1614,12 @@ varsUV=varsUV/.simpleUVnames;
 orderlabel=Piecewise[{{"Tree",looplevel==0||looplevel=="tree"||looplevel=="Tree"}},"1Loop"];
 If[Length[varsUV]>0,
 (*/// Decompose every WC in powers of the UV couplings, negative powers included, before the card is opened. A WC that can't be written stops the card. ///*)
-decomps=Table[wcDecomposition[dicTotal[[ind1,2]],varsUV,outFormat!="SMEFiT",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
+decomps=Table[wcDecomposition[dicTotal[[ind1,2]],varsUV,outFormat=="Universal",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
 If[MemberQ[decomps,$Failed],Print["ERROR: the card of the model "<>ToString[model]<>" was not printed."];Return[$Failed]];
-If[outFormat=="SMEFiT",
+(*/// The UV couplings are written with these names in the SMEFiTv2 card and InvarsFit file. ///*)
+couplingNames=ToString[CForm[#]]&/@varsUV;
+Switch[outFormat,
+"SMEFiT",
 (*/// Printing the card in the SMEFiT format.///*)
 wcTerms=laurentTermList/@decomps;
 (*/// Prior ranges of the UV couplings: restricted to positive values for couplings with negative powers. ///*)
@@ -1553,6 +1674,33 @@ WriteLine[str1,"use_quad: true\nuse_t0: false\nuse_theory_covmat: true\nuv_coupl
 WriteLine[str1,"rge:\n init_scale: "<>ToString[(Min[massReemp[[;;,2]]]*1000.0)]<>"\n obs_scale: dynamic\n smeft_accuracy: integrate\n yukawa: top\n adm_QCD: False"];
 Close[str1]
 ,
+"SMEFiTv2",
+(*/// Printing the card in the new SMEFiT format. The parameter names become Python and YAML names in the card, so a bad name stops it. ///*)
+wcNames="O"<>StringDrop[printNameWCs[#],1]&/@dicTotal[[;;,1]];
+nameErrors=Flatten[smefitV2NameProblems[#,wcNames]&/@couplingNames];
+If[nameErrors=!={},
+Scan[Print["ERROR: UV coupling "<>#<>"."]&,nameErrors];
+Print["ERROR: the SMEFiTv2 card of the model "<>ToString[model]<>" was not printed. Rename the coupling(s) with the option \"UVFlavourAssumption\"."];
+Return[$Failed]];
+wcTerms=laurentTermList/@decomps;
+(*/// Prior ranges of the UV couplings, as in the SMEFiT cards (with the same warning for negative powers). ///*)
+uvPriors=uvCouplingPriors[varsUV,wcTerms,model];
+negPowQ=Table[Min[Append[Cases[wcTerms,{_,p_List}:>p[[k]],{2}],0]]<0,{k,1,Length[varsUV]}];
+If[Length[varsUV]>1&&Or@@negPowQ,
+Print["WARNING: in the SMEFiTv2 card of the model "<>ToString[model]<>", chi2_scan_table, plot_chi2_scan and run_individual_*_fits set all the couplings but the scanned one to 0, which is singular for the couplings with negative powers ("<>StringRiffle[Pick[couplingNames,negPowQ],", "]<>"). Use joint fits (run_ultranest_fit) for this card."]];
+coeffLines=Join[
+Flatten[Table[smefitV2WCLines[wcNames[[ind1]],wcTerms[[ind1]],couplingNames,1],{ind1,1,Length[dicTotal]}]],
+Flatten[Table[smefitV2FreeLines[couplingNames[[ind1]],uvPriors[[ind1]],If[negPowQ[[ind1]],$smefitV2Defaults["NegPowerBaseline"],$smefitV2Defaults["UVBaseline"]]],{ind1,1,Length[varsUV]}]]];
+massLabel=If[ListQ[mass]&&Length[mass]>1,StringRiffle[If[IntegerQ[#],ToString[#],v2Num[#]]&/@mass,", "],massString];
+writeSMEFiTv2Card[NotebookDirectory[]<>"//SMEFiTv2_runcard_"<>collection<>"_Mod_"<>ToString[model]<>"_Mass_"<>massString<>"_"<>orderlabel<>".yaml",
+{"match2fit card for new SMEFiT (OutputFormat -> \"SMEFiTv2\")","Model name: "<>ToString[model],"UV Collection: "<>collection,"UV model: "<>ToString[model],
+"Matching results address: "<>matchResFile,"Export date: "<>DateString[]},
+"match2fit UV-coupling scan: "<>ToString[model]<>" ("<>collection<>"), M = "<>massLabel<>" TeV, "<>orderlabel,
+{"match2fit","uv_scan",collection,ToString[model],orderlabel},
+baseText,coeffLines,1000.*Min[mass],"GeV = 1000 x lightest UV mass (TeV)",
+Join[{"ultranest_settings:","  Run_settings:"},"    "<>#&/@$smefitV2Defaults["UltraNest"],{"actions_:","  - run_ultranest_fit"}]];
+,
+"Universal",
 (*/// Printing the scan card in the pseudo-SMEFiT Universal format. ///*)
 str1=OpenWrite[NotebookDirectory[]<>"//out_UV_dict_Coll_"<>collection<>"_Mod_"<>ToString[model]<>"_Mass_"<>massString<>"_"<>orderlabel<>".yaml"];
 WriteLine[str1,"# UV dictionary with WCs in terms of UV variables"];
@@ -1567,7 +1715,8 @@ WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Loop level of the results : "<>orderlabel];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Setting of the UV mass in TeV:"];
-WriteLine[str1,"m : "<>ToString[mass]<>" # TeV"];
+(*/// Several masses are a YAML list: {3., 4.5, 2.5} would be read as a mapping. ///*)
+WriteLine[str1,"m : "<>If[ListQ[mass],"["<>StringRiffle[ToString/@mass,", "]<>"]",ToString[mass]]<>" # TeV"];
 WriteLine[str1,"# ~~~~~~~~~~~~~~~~~~~~~~"];
 WriteLine[str1,"# Expressions for all the WCs in SMEFiT basis"];
 For[ind1=1,ind1<=Length[dicTotal],ind1++,
@@ -1589,7 +1738,9 @@ If[uvInvar=="True",
 zeroWCs=Select[dicInvar,(#[[2]]==0)&][[;;,1]];
 nonZeroWCs=Select[dicInvar,(FreeQ[zeroWCs,#[[1]]])&];
 reempNamesRelev=Table[nonZeroWCs[[i,1]]->ToExpression[printNameWCs[nonZeroWCs[[i,1]]]],{i,1,Length[nonZeroWCs]}];
-invarFilePrinter[model,collection,looplevel,massString,invarsUV,inverRelUV,reempNamesRelev]];
+If[outFormat=="SMEFiTv2",
+invarFilePrinterV2[model,collection,looplevel,massString,mass,invarsUV,couplingNames],
+invarFilePrinter[model,collection,looplevel,massString,invarsUV,inverRelUV,reempNamesRelev]]];
 ];
 ];];
 
@@ -1598,9 +1749,12 @@ invarFilePrinter[model,collection,looplevel,massString,invarsUV,inverRelUV,reemp
 (*Mass Scan printing*)
 
 
-dictPrinterUVmass[matchResFile_,UVcoup_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal"]:=
+dictPrinterUVmass[matchResFile_,UVcoup_,looplevel_,varsUVinp_:{},flaUVassum_:{},collection_:"UserCollection",model_:"UserModel",degenMass_:"False",outFormat_:"Universal",baseRuncard_:Automatic]:=
 Block[{indFree,massString,dicTotal,invertMassesNames,indAux,dicInvar,invertMasses,simpleUVnames,preVarsUV,varsUV,str1,indWCzero,ind1,massNames,invarsUV,sumTerm,inverRelUV,
-evalUVcoup,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,ind2},
+evalUVcoup,reempNamesRelev,zeroWCs,nonZeroWCs,massReemp,massReempInvar,orderlabel,coeffList,shift,decomps,wcTerms,ind2,baseText,wcNames,coeffLines},
+(*/// Unknown output format, or SMEFiTv2 without a base runcard: stop before reading the matching results. ///*)
+If[!outputFormatQ[outFormat],Return[$Failed]];
+If[outFormat=="SMEFiTv2",baseText=smefitV2BaseText[baseRuncard];If[baseText===$Failed,Return[$Failed]]];
 (*Load the dictionary with matching results*)
 preVarsUV=parametersListFromMatchingResult[matchResFile,looplevel][[1]];
 (*/// The SM RGE running is switched off for mass-scan cards: the card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot follow the scanned mass. Only this card is affected, the global setting is kept. See tests/SM_RGE_open_issues.md, issue 1b. ///*)
@@ -1622,15 +1776,20 @@ evalUVcoup=Table[varsUV[[i]]->UVcoup,{i,1,Length[varsUV]}];
 (*/// WCs with negative powers of the UV couplings, as in the composite Higgs models, cannot be evaluated with those couplings set to 0. ///*)
 If[TrueQ[UVcoup==0]&&!FreeQ[dicTotal[[;;,2]],Power[Alternatives@@varsUV,_?Negative]],
 Print["ERROR: some WCs contain negative powers of the UV couplings "<>ToString[Select[varsUV,!FreeQ[dicTotal[[;;,2]],Power[#,_?Negative]]&]]<>", so the mass-scan card can't be printed with the UV couplings set to 0."];Return[$Failed]];
+(*/// mass_scan_table of the new SMEFiT scans exactly one free coefficient, the mass m. ///*)
+If[outFormat=="SMEFiTv2"&&Length[massNames]!=1,
+Print["ERROR: a SMEFiTv2 mass-scan card needs exactly one UV mass, since mass_scan_table scans a single free coefficient; the model "<>ToString[model]<>" has "<>ToString[Length[massNames]]<>": "<>ToString[massNames]<>". No card was printed."];
+Return[$Failed]];
 (*/// Apply them. ///*)
 dicTotal=(Chop[(dicTotal/.evalUVcoup)])/.invertMasses;
 (*Print the card*)
 orderlabel=Piecewise[{{"Tree",looplevel==0||looplevel=="tree"||looplevel=="Tree"}},"1Loop"];
 If[Length[invertMassesNames]>0,
 (*/// Decompose every WC in powers of the inverse masses before the card is opened. Positive powers of the masses (negative powers of the inverse masses) are allowed. A WC that can't be written stops the card. ///*)
-decomps=Table[wcDecomposition[dicTotal[[ind1,2]],invertMassesNames,outFormat!="SMEFiT",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
+decomps=Table[wcDecomposition[dicTotal[[ind1,2]],invertMassesNames,outFormat=="Universal",printNameWCs[dicTotal[[ind1,1]]]],{ind1,1,Length[dicTotal]}];
 If[MemberQ[decomps,$Failed],Print["ERROR: the mass-scan card of the model "<>ToString[model]<>" was not printed."];Return[$Failed]];
-If[outFormat=="SMEFiT",
+Switch[outFormat,
+"SMEFiT",
 (*/// Printing the card in the SMEFiT format.///*)
 str1=OpenWrite[NotebookDirectory[]<>"//SMEFiT_runcard_MassScan_"<>collection<>"_Mod_"<>ToString[model]<>"_UVcoup_"<>ToString[UVcoup]<>"_"<>orderlabel<>".yaml"];
 WriteLine[str1,"Model name: "<>ToString[model]];
@@ -1685,6 +1844,22 @@ WriteLine[str1,"use_quad: true\nuse_t0: false\nuse_theory_covmat: true\nuv_coupl
 WriteLine[str1,"rge:\n init_scale: 4000.0\n obs_scale: dynamic\n smeft_accuracy: integrate\n yukawa: top\n adm_QCD: False"];
 Close[str1]
 ,
+"SMEFiTv2",
+(*/// Printing the card in the new SMEFiT format: each WC is an expr of the mass m (TeV), the coefficient of m**(-2) being the WC at 1 TeV.
+The rge block is required by mass_scan_table, which sets init_scale to 1000*m at each point of the scan. ///*)
+wcNames="O"<>StringDrop[printNameWCs[#],1]&/@dicTotal[[;;,1]];
+coeffLines=Join[
+Flatten[Table[smefitV2WCLines[wcNames[[ind1]],laurentTermList[decomps[[ind1]]],{"m"},-1],{ind1,1,Length[dicTotal]}]],
+smefitV2FreeLines["m",$smefitV2Defaults["MassPrior"],$smefitV2Defaults["MassBaseline"]]];
+writeSMEFiTv2Card[NotebookDirectory[]<>"//SMEFiTv2_runcard_MassScan_"<>collection<>"_Mod_"<>ToString[model]<>"_UVcoup_"<>ToString[UVcoup]<>"_"<>orderlabel<>".yaml",
+{"match2fit card for new SMEFiT (OutputFormat -> \"SMEFiTv2\")","Model name: "<>ToString[model],"UV Collection: "<>collection,"UV model: "<>ToString[model],
+"Matching results address: "<>matchResFile,"Export date: "<>DateString[]},
+"match2fit mass scan: "<>ToString[model]<>" ("<>collection<>"), UV couplings = "<>ToString[UVcoup]<>", "<>orderlabel,
+{"match2fit","mass_scan",collection,ToString[model],orderlabel},
+baseText,coeffLines,1000.,"GeV; placeholder, mass_scan_table sets it to 1000*m at each point",
+{"chi2_scan_settings:","  n_points: "<>ToString[$smefitV2Defaults["MassScanPoints"]],"actions_:","  - mass_scan_table"}];
+,
+"Universal",
 (*/// Printing the scan card in the pseudo-SMEFiT Universal format. ///*)
 str1=OpenWrite[NotebookDirectory[]<>"//out_UV_MasScan_dict_Coll_"<>collection<>"_Mod_"<>ToString[model]<>"_Mass_"<>massString<>"_"<>orderlabel<>".yaml"];
 WriteLine[str1,"# UV dictionary with WCs in terms of UV masses"];
@@ -1751,6 +1926,75 @@ strName=ToString[uvVarsInInv[[indUVcoupInvar]]];
 WriteLine[str2,"\t"<>strName<>" = results."<>strName];];
 WriteLine[str2,"\treturn "<>StringReplace[ToString[FortranForm[invarsUV[[indInvar]]/.replacementsPreFortran]],listPythonFunctionNames]<>"\n"];
 ];];
+Close[str2];]
+(*/// InvarsFit file for fits run with the new SMEFiT ("OutputFormat" -> "SMEFiTv2"). Same file name and inv1, inv2, ... bodies as invarFilePrinter, but it depends on numpy only:
+the couplings are read as results["name"] from the posterior samples of fit_results.json, MODEL_SPECS has the mass and loop order of the card, UV_COUPLINGS lists the couplings of the card
+and INVARIANTS the invariants, and run as a script on a fit directory it writes inv_posterior.json there. couplingNames are the names of the couplings in the card. ///*)
+invarFilePrinterV2[part_,collection_,loop_,massString_,mass_,invarsUV_,couplingNames_]:=Block[{str2,indInvar,uvVarsInInv,strName,indUVcoupInvar,looplabel,massPy,massLabel,pyNum},
+looplabel=Piecewise[{{"Tree",loop==0||loop=="tree"||loop=="Tree"}},"1Loop"];
+pyNum=If[IntegerQ[#],ToString[#],v2Num[#]]&;
+{massPy,massLabel}=If[ListQ[mass]&&Length[mass]>1,{"["<>StringRiffle[pyNum/@mass,", "]<>"]",StringRiffle[pyNum/@mass,", "]},{pyNum[First[Flatten[{mass}]]],pyNum[First[Flatten[{mass}]]]}];
+str2=OpenWrite[NotebookDirectory[]<>"//InvarsFit_"<>collection<>"_Model_"<>ToString[part]<>"_Mass_"<>massString<>"_"<>looplabel<>".py"];
+WriteLine[str2,"\"\"\"UV invariants of the model "<>ToString[part]<>" (collection "<>collection<>"), M = "<>massLabel<>" TeV, "<>looplabel<>" card.
+The invariants are built from the tree-level matching.
+
+Written by match2fit (OutputFormat -> \"SMEFiTv2\") for fits run with new SMEFiT.
+Usage:
+    python InvarsFit_"<>collection<>"_Model_"<>ToString[part]<>"_Mass_"<>massString<>"_"<>looplabel<>".py <fit_output_dir>
+reads <fit_output_dir>/fit_results.json (posterior samples of the UV couplings)
+and writes <fit_output_dir>/inv_posterior.json with one list of samples per invariant.
+\"\"\"
+import json
+import pathlib
+import sys
+
+import numpy as np
+
+MODEL_SPECS = dict(id=\""<>ToString[part]<>"\", collection=\""<>collection<>"\", mass="<>massPy<>", loop=\""<>looplabel<>"\")
+UV_COUPLINGS = ["<>StringRiffle["\""<>#<>"\""&/@couplingNames,", "]<>"]
+
+"];
+For[indInvar=1,indInvar<=Length[invarsUV],indInvar++,
+WriteLine[str2,"def inv"<>ToString[indInvar]<>"(results):"];
+uvVarsInInv=DeleteDuplicates[Variables[invarsUV[[indInvar]]]/.{Abs[a_]:>a,Sqrt[a_]:>a,Log[a_]:>a}];
+For[indUVcoupInvar=1,indUVcoupInvar<=Length[uvVarsInInv],indUVcoupInvar++,
+strName=ToString[uvVarsInInv[[indUVcoupInvar]]];
+WriteLine[str2,"\t"<>strName<>" = results[\""<>strName<>"\"]"];];
+WriteLine[str2,"\treturn "<>StringReplace[ToString[FortranForm[invarsUV[[indInvar]]/.replacementsPreFortran]],listPythonFunctionNames]<>"\n"];
+];
+WriteLine[str2,"
+INVARIANTS = ["<>StringRiffle[Table["inv"<>ToString[indInvar],{indInvar,1,Length[invarsUV]}],", "]<>"]
+
+
+def load_samples(fit_dir):
+    \"\"\"Posterior samples of a new-SMEFiT joint fit, as {name: np.ndarray}.\"\"\"
+    with open(pathlib.Path(fit_dir) / \"fit_results.json\", encoding=\"utf-8\") as f:
+        samples = json.load(f)[\"samples\"]
+    if samples is None:
+        raise ValueError(f\"{fit_dir}: no posterior samples (best-fit-only run?)\")
+    missing = [c for c in UV_COUPLINGS if c not in samples]
+    if missing:
+        raise KeyError(f\"{fit_dir}: UV couplings {missing} not in the fit (individual fit or other model?)\")
+    return {k: np.asarray(v, dtype=float) for k, v in samples.items()}
+
+
+def compute_invariants(fit_dir):
+    results = load_samples(fit_dir)
+    out = {}
+    for inv in INVARIANTS:
+        val = np.real_if_close(np.asarray(inv(results)))
+        if np.iscomplexobj(val):
+            raise ValueError(f\"{inv.__name__} is complex on the posterior samples\")
+        out[inv.__name__] = val
+    return out
+
+
+if __name__ == \"__main__\":
+    fit_dir = pathlib.Path(sys.argv[1])
+    invariants = compute_invariants(fit_dir)
+    with open(fit_dir / \"inv_posterior.json\", \"w\", encoding=\"utf-8\") as f:
+        json.dump({k: v.tolist() for k, v in invariants.items()}, f)
+    print(f\"wrote {fit_dir / 'inv_posterior.json'}: {list(invariants)}\")"];
 Close[str2];]
 
 
@@ -1887,34 +2131,38 @@ flavourSolver[matchResFile_,OptionsPattern[]]:=flavourSolverGeneral[matchResFile
 (*UV scan*)
 
 
-Options[matchResToUVscanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","Model"->"UserModel","DegenerateMasses"->"False","OutputFormat"->"Universal","UVinvariants"->"True"};
-matchResToUVscanCard[matchResFile_,mass_,looplevel_,OptionsPattern[]]:=dictPrinterUVcoup[matchResFile,mass,looplevel,parametersListFromMatchingResult[matchResFile,looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],OptionValue["Model"],OptionValue["DegenerateMasses"],OptionValue["OutputFormat"],OptionValue["UVinvariants"]]
+Options[matchResToUVscanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","Model"->"UserModel","DegenerateMasses"->"False","OutputFormat"->"Universal","UVinvariants"->"True","SMEFiTBaseRuncard"->Automatic};
+matchResToUVscanCard[matchResFile_,mass_,looplevel_,OptionsPattern[]]:=dictPrinterUVcoup[matchResFile,mass,looplevel,parametersListFromMatchingResult[matchResFile,looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],OptionValue["Model"],OptionValue["DegenerateMasses"],OptionValue["OutputFormat"],OptionValue["UVinvariants"],OptionValue["SMEFiTBaseRuncard"]]
 
 
 (* ::Subsubsection:: *)
 (*Mass scan*)
 
 
-Options[matchResToMasScanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","Model"->"UserModel","DegenerateMasses"->"True","OutputFormat"->"Universal"};
-matchResToMasScanCard[matchResFile_,UVcoup_,looplevel_,OptionsPattern[]]:=dictPrinterUVmass[matchResFile,UVcoup,looplevel,parametersListFromMatchingResult[matchResFile,looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],OptionValue["Model"],OptionValue["DegenerateMasses"],OptionValue["OutputFormat"]]
+Options[matchResToMasScanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","Model"->"UserModel","DegenerateMasses"->"True","OutputFormat"->"Universal","SMEFiTBaseRuncard"->Automatic};
+matchResToMasScanCard[matchResFile_,UVcoup_,looplevel_,OptionsPattern[]]:=dictPrinterUVmass[matchResFile,UVcoup,looplevel,parametersListFromMatchingResult[matchResFile,looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],OptionValue["Model"],OptionValue["DegenerateMasses"],OptionValue["OutputFormat"],OptionValue["SMEFiTBaseRuncard"]]
 
 
 (* ::Subsection::Closed:: *)
 (*From model to run card*)
 
 
-Options[modelToUVscanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","OutputFormat"->"Universal","QGRAFPath"->""};
+Options[modelToUVscanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","OutputFormat"->"Universal","QGRAFPath"->"","SMEFiTBaseRuncard"->Automatic};
 modelToUVscanCard[directory_,model_,mass_,looplevel_,OptionsPattern[]]:=Block[{direct},
+(*/// Check the output format before running the matching. ///*)
+If[!outputFormatQ[OptionValue["OutputFormat"]],Return[$Failed]];
 matcher[directory,model,looplevel,"QGRAFPath"->OptionValue["QGRAFPath"]];
 If[Characters[directory][[-1]]!="/",direct=directory<>"/",direct=directory];
-dictPrinterUVcoup[direct<>model<>"_MM/MatchingResult.dat",mass,looplevel,parametersList[directory,model],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,ToString[Not[DuplicateFreeQ[Flatten[{mass}]]]],OptionValue["OutputFormat"]];]
+dictPrinterUVcoup[direct<>model<>"_MM/MatchingResult.dat",mass,looplevel,parametersList[directory,model],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,ToString[Not[DuplicateFreeQ[Flatten[{mass}]]]],OptionValue["OutputFormat"],"True",OptionValue["SMEFiTBaseRuncard"]];]
 
 
-Options[modelToMasScanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","OutputFormat"->"Universal","DegenerateMasses"->"True","QGRAFPath"->""};
+Options[modelToMasScanCard]={"UVFlavourAssumption"->{},"Collection"->"UserCollection","OutputFormat"->"Universal","DegenerateMasses"->"True","QGRAFPath"->"","SMEFiTBaseRuncard"->Automatic};
 modelToMasScanCard[directory_,model_,UVcoup_,looplevel_,OptionsPattern[]]:=Block[{direct},
+(*/// Check the output format before running the matching. ///*)
+If[!outputFormatQ[OptionValue["OutputFormat"]],Return[$Failed]];
 matcher[directory,model,looplevel,"QGRAFPath"->OptionValue["QGRAFPath"]];
 If[Characters[directory][[-1]]!="/",direct=directory<>"/",direct=directory];
-dictPrinterUVmass[direct<>model<>"_MM/MatchingResult.dat",UVcoup,looplevel,parametersListFromMatchingResult[direct<>model<>"_MM/MatchingResult.dat",looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,OptionValue["DegenerateMasses"],OptionValue["OutputFormat"]];
+dictPrinterUVmass[direct<>model<>"_MM/MatchingResult.dat",UVcoup,looplevel,parametersListFromMatchingResult[direct<>model<>"_MM/MatchingResult.dat",looplevel],OptionValue["UVFlavourAssumption"],OptionValue["Collection"],model,OptionValue["DegenerateMasses"],OptionValue["OutputFormat"],OptionValue["SMEFiTBaseRuncard"]];
 ]
 
 
