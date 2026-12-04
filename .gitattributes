@@ -1,0 +1,7 @@
+# Keep Mathematica files with LF (Linux) line endings, whichever system saves them.
+# Without this, a notebook saved on Windows (CRLF) and then on Linux (LF) shows every line as changed.
+# eol=lf also keeps LF in the working folder, so the byte positions that Mathematica stores in the notebook stay right.
+*.nb  text eol=lf
+*.wl  text eol=lf
+*.wls text eol=lf
+*.m   text eol=lf
