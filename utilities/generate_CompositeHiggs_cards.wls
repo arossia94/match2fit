@@ -44,6 +44,11 @@ Scan[(outRoot = ExpandFileName[StringDrop[#, 7]]) &, Select[args, StringStartsQ[
 args = Select[args, !StringStartsQ[#, "outdir="] &];
 models = If[args === {}, {"ALH", "SILH"}, args];
 
+(* ALH input not yet validated: it predates the fix of the SILH -> Warsaw basis
+   conversion (d8e74bc) and may carry the same bug. *)
+If[MemberQ[models, "ALH"],
+  Print["WARNING: the ALH input (sample_results/MatchingOutput_CompositeScenario.dat) predates the fix of the SILH -> Warsaw basis conversion (d8e74bc) and may carry the same bug. Its cards are not validated; see sample_cards/FutureColliders_pseudomodels/CompositeHiggs_ALH/README.md."]];
+
 (* Real and diagonal SM Yukawas, as in PackageTester.nb. *)
 realDiagSMYukas = {
   yu[i_, j_] :> KroneckerDelta[i, j]*(KroneckerDelta[j, 1] yu[1, 1] + KroneckerDelta[j, 2] yu[2, 2] + KroneckerDelta[j, 3] yu[3, 3]),
