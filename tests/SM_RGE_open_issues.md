@@ -9,8 +9,7 @@ Wolfram 14.2 kernel against the sample results in `sample_results/`.
 wolframscript -file tests/check_SMRGE_matching_scale.wls
 ```
 
-Currently **53 passed, 1 failed**. The failure is issue 5 below. Open issues: 1b (temporary
-treatment), 3, 5, 6b, 7, 10 and 11.
+Currently **61 passed, 0 failed**. Open issues: 1b (temporary treatment), 3, 6b, 7, 10 and 11.
 
 Already fixed on the branch:
 - the matching scale is substituted at every loop order (`massHandler` / `massHandlerCusto`,
@@ -19,9 +18,9 @@ Already fixed on the branch:
 - issue 1a, mass-scan cards no longer print `Indeterminate`;
 - issue 1b, temporary treatment: SM RGEs off by default for mass-scan cards, evaluated at a
   user-supplied `"MaxMass"` otherwise;
-- issues 2, 4, 6a, 8 and 9.
+- issues 2, 4, 5, 6a, 8 and 9.
 
-Section 6 of the check covers issues 1a and 1b (18/18 passing): no `Indeterminate`, no
+Section 6 of the check covers issues 1a and 1b: no `Indeterminate`, no
 residual μ, no unevaluated `InterpolatingFunction`, the heavy mass stays free in
 both modes, `MaxMass->None` leaves the global SM RGE setting untouched, and
 `MaxMass->10` genuinely differs numerically from the RGE-forced-off default.
@@ -35,7 +34,7 @@ causes, both on the same path, both addressed.
 
 ### 1a. `Log[a_] :> 0` destroys the interpolant's own argument — **fixed**
 
-[`match2fit.wl:1514`](../match2fit.wl#L1514) forces the explicit matching logs to zero:
+[`match2fit.wl:1534`](../match2fit.wl#L1534) forces the explicit matching logs to zero:
 
 ```mathematica
 dicTotal=dicTotal/.{Log[a_]:>0};
@@ -46,13 +45,13 @@ That rule rewrote the *argument* as well — both `Log[1000 μ]` and the `Log[10
 denominator match `Log[a_]` — giving `0/0`, so the kernel emitted `Power::infy` /
 `Infinity::indet` and the WC values came out `Indeterminate`. The
 `InterpolatingFunction[...][Indeterminate]` objects then reached `Variables[]` at
-[`:1516`](../match2fit.wl#L1516) and were assigned the numeric UV coupling shortly after,
+[`:1536`](../match2fit.wl#L1536) and were assigned the numeric UV coupling shortly after,
 i.e. printed as fit parameters.
 
 Reproduced with `Q1_U` at tree level: 3 `Indeterminate` values. Independent of the
 loop level and independent of the matching-scale fix already applied.
 
-**Fix applied** ([`:1512`](../match2fit.wl#L1512)): substitute the μ rule
+**Fix applied** ([`:1532`](../match2fit.wl#L1532)): substitute the μ rule
 from `massReemp` and force `N[]` specifically inside any `InterpolatingFunction[...][...]`
 call — `//.hf_InterpolatingFunction[arg_] :> hf[N[arg]]` — *before* the log-killing rule
 runs, rather than after. Only the interpolant's own argument is forced numeric; the
@@ -70,7 +69,7 @@ this class of bug hides.
 
 Not just a bug — a genuine representational gap. Physically, μ must equal the (single)
 heavy mass for the fixed-order matching logs to vanish, which is exactly what
-[`:1514`](../match2fit.wl#L1514)'s `Log[a_] :> 0` encodes. For a mass scan that means μ
+[`:1534`](../match2fit.wl#L1534)'s `Log[a_] :> 0` encodes. For a mass scan that means μ
 must equal the *scan variable itself* — a symbol, not a number. But `matchResToMasScanCard`
 never receives a mass range at all (SMEFiT decides which numeric masses to scan later,
 downstream of card generation), and the SMEFiT mass-scan format can only express a WC as a
@@ -87,19 +86,19 @@ approximation, with nothing behind it.
 - **By default** (`"MaxMass"->None`), the SM RGE evolution is switched off for mass-scan
   cards specifically, regardless of the global `setSMRGELoop`/`setSMRGEintegration`
   setting — done via `Block[{$loopLevelSMRGE=0,$integLevelSMRGE="None"}, massHandler[...]]`
-  ([`:1503`](../match2fit.wl#L1503)), which temporarily overrides the two `Protected`
+  ([`:1523`](../match2fit.wl#L1523)), which temporarily overrides the two `Protected`
   globals for just that call and is guaranteed to restore them afterward (verified: global
   state unchanged before/after a default-mode call even under `Block`, no `Unprotect`
   leakage). The printed mass upper bound stays the legacy `300`.
 - **If the caller opts in** with `"MaxMass"->value`, that value is used as the placeholder
   mass passed to `massHandler` (so μ resolves to it via the existing `massReemp` mechanism)
-  *and* becomes the printed mass upper bound ([`:1573`](../match2fit.wl#L1573)). If the SM
+  *and* becomes the printed mass upper bound ([`:1593`](../match2fit.wl#L1593)). If the SM
   RGEs are on globally, the running couplings are evaluated once at μ = `MaxMass` for the
-  whole card. A warning is printed either way (`:1502` for the default, `:1506` for the
+  whole card. A warning is printed either way (`:1522` for the default, `:1526` for the
   opt-in with RGEs on), stating explicitly that this is an approximation and can be poor for
   wide scan ranges or wherever the true scanned mass sits well below `MaxMass`.
 
-Plumbed through `dictPrinterUVmass` ([`:1495`](../match2fit.wl#L1495), new last parameter),
+Plumbed through `dictPrinterUVmass` ([`:1515`](../match2fit.wl#L1515), new last parameter),
 `matchResToMasScanCard` and `modelToMasScanCard` (new `"MaxMass"` option on both, default
 `None`; usage strings at [`:27`](../match2fit.wl#L27) and [`:39`](../match2fit.wl#L39)
 document the whole contract, including the "temporary" framing).
@@ -130,7 +129,7 @@ need for this approximation entirely.
 `smCoupsAtMatchingMu` had no rules for `yubar, ydbar, ylbar`, so at one loop they stayed
 symbolic and would have been printed as UV fit parameters.
 
-**Fix applied** ([`match2fit.wl:417`](../match2fit.wl#L417)): the three rules are now there, as
+**Fix applied** ([`match2fit.wl:437`](../match2fit.wl#L437)): the three rules are now there, as
 `Conjugate[...]` of the matching `yu, yd, yl` value. At m_Z all 54 Yukawa entries agree with
 the RGEs-off values. Covered by section 3 of the check.
 
@@ -138,13 +137,13 @@ the RGEs-off values. Covered by section 3 of the check.
 
 ## 3. `yu`/`yd`/`yl`: only the 3-3 entry runs — **open**
 
-In `smCoupsAtMatchingMu` ([`match2fit.wl:416`](../match2fit.wl#L416)) only the 3-3 entry is taken from the running.
+In `smCoupsAtMatchingMu` ([`match2fit.wl:436`](../match2fit.wl#L436)) only the 3-3 entry is taken from the running.
 Every other entry falls back to the unevolved `y[u][a,b]`, i.e. to its starting value. The same
 holds for the conjugates.
 
 This has no effect with the default `flavourOption="SMEFiT3"`, where the first two generations
 are zero. With `"SMEFiTcharm"` the charm Yukawa would keep its starting value. The initial
-conditions ([`match2fit.wl:391`](../match2fit.wl#L391) onwards) already seed all nine entries of each matrix.
+conditions ([`match2fit.wl:411`](../match2fit.wl#L411) onwards) already seed all nine entries of each matrix.
 
 **Not covered by the check.** Worth an assertion that every SM parameter fed to the
 matching result comes from the same scale.
@@ -157,7 +156,7 @@ matching result comes from the same scale.
 order therefore survived, whatever the user asked for.
 
 **Fix applied**: `BuildRGEs` ([`src/tools.m:33`](../src/tools.m#L33)) keeps `LoopParameter`, and
-`runSMCouplings` ([`match2fit.wl:380`](../match2fit.wl#L380)) solves the equations truncated to the requested order.
+`runSMCouplings` ([`match2fit.wl:388`](../match2fit.wl#L388)) solves the equations truncated to the requested order.
 At one loop g1, g2 and g3 match the exact solution to 1 part in 10^7 or better; order 5
 reproduces the numbers obtained before the fix. Covered by section 5 of the check.
 
@@ -167,22 +166,22 @@ lepton Yukawa stop at 3 loops.
 
 ---
 
-## 5. `"leadinglog"` and `"integrate"` are the same thing — **open**
+## 5. `"leadinglog"` and `"integrate"` were the same thing — **fixed**
 
-`runSMCouplings` never reads `$integLevelSMRGE`. It is only consulted
-in `replaceSMparamsMatchMakerEFT` ([`match2fit.wl:443`](../match2fit.wl#L443)) and `warnScaleSMRGE`
-([`match2fit.wl:327`](../match2fit.wl#L327)), and only to test for `"None"`. Both modes
-run the full `NDSolve` — identical g3(3 TeV).
+`runSMCouplings` never read `$integLevelSMRGE`, so both modes ran the full `NDSolve`.
 
-A leading-log mode is the linearised solution
-`c(t) = c(t_EW) + β(c(t_EW)) · Log[10] · (t − t_EW)/(16π²)`; `SMEFTRunRGEs` in
-[`src/tools.m:63-69`](../src/tools.m#L63-L69) already implements exactly that shape for
-`RGEsMethod == 2` and can be copied.
+**Fix applied**: `runSMCouplingsLL` ([`match2fit.wl:396`](../match2fit.wl#L396)) follows DsixTools
+(`RGEsMethod == 2`, [`src/tools.m:63`](../src/tools.m#L63)): each parameter is a straight line,
+`c(t) = c(t_EW) + β(c(t_EW))·(t − t_EW)` with `t = Log10[μ/GeV]`. Only the 1-loop β functions are
+used. They are taken from `RGEsSMt`, which already contain the factor `Log[10]/(16π²)`.
 
-**Fix direction:** implement it, or drop the option and the setter rather than shipping
-a knob that does nothing.
+Choices made:
+- `leadinglog` sets the loop order to 1, and `setSMRGELoop` refuses higher orders in this mode;
+- as in DsixTools, powers of the couplings are not expanded in logs;
+- there is no warning when lambda becomes negative, which happens above about 12 TeV with the
+  current inputs.
 
-**Check assertion:** section 5, "setSMRGEintegration changes g3(3 TeV)".
+The 500 TeV limit of issue 6a applies here too. Covered by sections 5 and 6 of the check.
 
 ---
 
@@ -193,7 +192,7 @@ a knob that does nothing.
 The RGEs are solved up to `$maxScaleSMRGE` = 500 TeV ([`match2fit.wl:324`](../match2fit.wl#L324)). Above it the
 `InterpolatingFunction` used to extrapolate silently.
 
-**Fix applied** ([`match2fit.wl:382`](../match2fit.wl#L382)): above 500 TeV the solution at 500 TeV is used, and the card printers
+**Fix applied** ([`match2fit.wl:390`](../match2fit.wl#L390)): above 500 TeV the solution at 500 TeV is used, and the card printers
 print one warning per card (`warnScaleSMRGE`, [`match2fit.wl:327`](../match2fit.wl#L327)). Only the argument of the running is
 capped; the matching logs keep the true matching scale. Covered by section 4 of the check.
 
@@ -224,15 +223,16 @@ A matching scale below m_Z is still extrapolated silently.
 ## 8. Package did not load on Linux — **fixed**
 
 The path to `src/` had a Windows-style backslash, so `tools.m` was not found. It is now built with
-`FileNameJoin` and `$PathnameSeparator` ([`match2fit.wl:366`](../match2fit.wl#L366)). Tested on Linux only.
+`FileNameJoin` and `$PathnameSeparator` ([`match2fit.wl:374`](../match2fit.wl#L374)). Tested on Linux only.
 
 ## 9. Wrong sign of the Higgs mass parameter — **fixed**
 
 DsixTools needs m2 > 0, while matchmakereft uses muH^2 < 0. The initial value of `m2` had the wrong
 sign, so muH^2 came out positive with the RGEs on. The initial value is now positive
-([`match2fit.wl:390`](../match2fit.wl#L390)), and `muH -> I*Sqrt[m2]` ([`match2fit.wl:423`](../match2fit.wl#L423)) gives the sign back.
+([`match2fit.wl:410`](../match2fit.wl#L410)), and `muH -> I*Sqrt[m2]` ([`match2fit.wl:443`](../match2fit.wl#L443)) gives the sign back.
 
-**Not covered by the check**, which compares only g3 at m_Z. Worth asserting that *every* SM
+**Only partly covered by the check**, which makes this comparison at m_Z for every parameter only with `leadinglog`, and just for g3 with
+`integrate`. Worth asserting that *every* SM
 parameter is the same with the RGEs on and off at m_Z.
 
 ## 10. Initial value of the top Yukawa — **to be decided**

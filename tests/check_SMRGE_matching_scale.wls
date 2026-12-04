@@ -87,7 +87,7 @@ Get[FileNameJoin[{$repoDir, "match2fit.wl"}]];
 
 $rgeLoopOrder = 2;
 
-rgesOn[]  := (setSMRGELoop[$rgeLoopOrder]; setSMRGEintegration["integrate"];);
+rgesOn[]  := (setSMRGEintegration["integrate"]; setSMRGELoop[$rgeLoopOrder];);
 rgesOff[] := (setSMRGEintegration["None"]; setSMRGELoop[0];);
 
 rgesOn[];
@@ -350,6 +350,53 @@ Module[{g3One, g3Three, g3Int, g3LL},
   rgesOn[];
 ];
 
+(* Leading-log solution: 1-loop only, c(t) = c(tStart) + beta(tStart)*(t-tStart). *)
+Module[{mZ, off, ll, sym, at, names, yuks, slope, g0, cases, order1, order4, endpoint},
+  mZ = match2fit`Private`mSM[match2fit`Private`Z];
+  at[x_, mu_] := x /. s_Symbol /; SymbolName[s] === "\[Mu]" :> mu;
+  names = {"g1", "g2", "g3", "lam", "muH"};
+  yuks  = {"yu", "yd", "yl", "yubar", "ydbar", "ylbar"};
+
+  rgesOff[]; off = replaceSMparamsMatchMakerEFT;
+  setSMRGELoop[3]; setSMRGEintegration["leadinglog"]; order1 = statusSMRGE[];
+  setSMRGELoop[4]; order4 = statusSMRGE[];
+  ll = replaceSMparamsMatchMakerEFT;
+
+  report[5, "leadinglog is limited to 1 loop", order1 === 1 && order4 === 1,
+         "loop order after 3 -> leadinglog: " <> ToString[order1] <>
+         " ; after asking for 4: " <> ToString[order4]];
+
+  report[5, "leadinglog: every SM parameter at mZ equals its RGEs-off value",
+         And @@ Table[Abs[N[(Symbol[n] /. off) - at[Symbol[n] /. ll, mZ]]] < 10^-12, {n, names}] &&
+         And @@ Flatten@Table[Abs[N[(Symbol[y][i, j] /. off) - at[Symbol[y][i, j] /. ll, mZ]]] < 10^-12,
+                              {y, yuks}, {i, 3}, {j, 3}], ""];
+
+  (* A straight line in Log10[mu] with the 1-loop gauge slopes b g^3 Log[10]/(16 Pi^2). *)
+  cases = {{"g1", 41/6}, {"g2", -19/6}, {"g3", -7}};
+  report[5, "leadinglog: gauge couplings are straight lines with the 1-loop slopes",
+         And @@ Table[
+           g0    = N[Symbol[c[[1]]] /. off];
+           slope = N[c[[2]] g0^3 Log[10]/(16 Pi^2)];
+           And @@ Table[relDiff[N[at[Symbol[c[[1]]] /. ll, mu]], g0 + slope N[Log10[mu/mZ]]] < 10^-10,
+                        {mu, {1, 10, 400}}], {c, cases}], ""];
+
+  endpoint = match2fit`Private`$maxScaleSMRGE;
+  report[5, "leadinglog: frozen above the endpoint too",
+         relDiff[N[at[Symbol["g3"] /. ll, 2 endpoint]], N[at[Symbol["g3"] /. ll, endpoint]]] < 10^-12, ""];
+
+  (* Same free symbols as with the RGEs off, and no mu left, at tree level and one loop. *)
+  Do[Module[{out, v, voff},
+      out  = match2fit`Private`massHandler[sc["file"], {3}, sc["loop"], {}];
+      v    = out[[1]][[All, 2]] /. out[[3]];
+      voff = If[sc["loop"] === 0, $offDict[1], $offDict[2]][[All, 2]] /. out[[3]];
+      report[5, "leadinglog, " <> sc["tag"] <> ": no \[Mu] left and same free symbols as RGEs off",
+             muSymbolsIn[v] === {} && freeHeads[v] === freeHeads[voff],
+             "off: " <> ToString[freeHeads[voff]] <> " ; leadinglog: " <> ToString[freeHeads[v]]]],
+     {sc, $scenarios[[{1, 2}]]}];
+
+  rgesOn[];
+];
+
 (* ============================================================== SECTION 6 == *)
 
 section["6. Mass-scan cards (dictPrinterUVmass)"];
@@ -357,7 +404,7 @@ section["6. Mass-scan cards (dictPrinterUVmass)"];
 (* dictPrinterUVmass itself calls NotebookDirectory[] to pick where to write the
    card, which is $Failed outside the front end, so it cannot be called directly
    from a headless script (same constraint as dictPrinterUVcoup). This mirrors
-   its internal logic exactly (match2fit.wl:1501-1514), in the same spirit as
+   its internal logic exactly (match2fit.wl:1521-1534), in the same spirit as
    massHandler being tested directly in sections 2/3, so that this is a check
    of the real fix rather than of a reimplementation.
 
@@ -460,6 +507,23 @@ Do[
     ];
   ],
   {i, Length[$massScanScenarios]}];
+
+(* Leading log in mass-scan cards. Its explicit logs of \[Mu] must not be removed by
+   the rule Log[a_]:>0. Q1_U at tree level has SM couplings but no matching logs, so
+   the mass-scan values must equal the plain ones at the same scale. *)
+Module[{file = "sample_results/MatchingResult_Q1_U.dat", scan, rule, plain, off, massSyms},
+  rgesOff[];
+  off = N[massScanDict[file, 0, 3][[1]][[All, 2]]];
+  setSMRGEintegration["leadinglog"];
+  {scan, rule} = massScanDict[file, 0, 3];
+  scan  = N[scan[[All, 2]]];
+  plain = N[match2fit`Private`massHandler[file, 3, 0, {}][[1]][[All, 2]] /.
+            Select[rule, SymbolName[#[[1]]] === "\[Mu]" &]];
+  report[6, "leadinglog, mass-scan (MaxMass->3): running survives the removal of the logs",
+         Chop[Expand[scan - plain], 10^-10] === ConstantArray[0, Length[scan]] &&
+         FreeQ[scan, Indeterminate | ComplexInfinity] && scan =!= off, ""];
+  rgesOn[];
+];
 
 (* ---------------------------------------------------------------- summary -- *)
 

@@ -43,9 +43,9 @@ dictionaryToPrint::usage = "TEST ONLY"
 printNameWCs::usage= "TEST ONLY"
 replaceSMparamsMatchMakerEFT::usage="TEST ONLY"
 statusSMRGE::usage="Check if the SM parameters are being evolved via the SM RGEs up to the matching scale and with which loop order. 0 means they're not being evolved, any number bigger than 0 is the loop order used."
-integrationSMRGE::usage="Check if the SM parameters are being evolved at leading-log or full integration."
-setSMRGELoop::usage="Function to set the loop order used when evolving the SM RGEs. Values allowed: integers between 0 and 5. 0 (default) means no SM RGE evolution and also fixes the integration variable to None."
-setSMRGEintegration::usage="Function to set the integration mode for the SM RGEs. It should be one of the following strings: \"None\" (default), \"leadinglog\", \"integrate\". None means no integration and sets the loop order of the SM RGEs to zero automatically. If any of the two other options is chosen and the loop order is zero, is automatically raised to 1."
+integrationSMRGE::usage="Check if the SM parameters are being evolved at leading-log (1-loop only) or full integration."
+setSMRGELoop::usage="Function to set the loop order used when evolving the SM RGEs. Values allowed: integers between 0 and 5. 0 (default) means no SM RGE evolution and also fixes the integration variable to None. If the integration mode is \"leadinglog\", orders above 1 are not allowed."
+setSMRGEintegration::usage="Function to set the integration mode for the SM RGEs. It should be one of the following strings: \"None\" (default), \"leadinglog\", \"integrate\". None means no integration and sets the loop order of the SM RGEs to zero automatically. If any of the two other options is chosen and the loop order is zero, is automatically raised to 1. \"leadinglog\" is limited to 1 loop and sets the loop order to 1."
 
 
 Begin["`Private`"];
@@ -332,6 +332,10 @@ integrationSMRGE[]:=$integLevelSMRGE;
 (* --- Function to change SM RGE loop level. --- *)
 setSMRGELoop[val_]:=Module[{},
 	If[IntegerQ[val]&&val<=5&&val>=0,
+		If[$integLevelSMRGE==="leadinglog"&&val>1,
+			Print["The leading-log solution of the SM RGEs is limited to 1 loop. The loop order is kept at 1. Use setSMRGEintegration[\"integrate\"] first to go to higher orders."];
+			Return[Null,Module];
+		];
 		Unprotect[$loopLevelSMRGE];
 		$loopLevelSMRGE = val;
 		Protect[$loopLevelSMRGE];
@@ -355,6 +359,10 @@ Unprotect[$integLevelSMRGE];
 $integLevelSMRGE=mode;
 Protect[$integLevelSMRGE];
 Print["SM RGE integration mode set to: "<>mode];
+If[mode=="leadinglog"&&$loopLevelSMRGE>1,
+Print["The leading-log solution of the SM RGEs is limited to 1 loop."];
+setSMRGELoop[1];
+];
 If[mode!="None"&&$loopLevelSMRGE==0, setSMRGELoop[1];];
 If[mode=="None"&&$loopLevelSMRGE>0, setSMRGELoop[0];];
 ,
@@ -381,8 +389,20 @@ runSMCouplings[initAssoc_Association, tStart_?NumericQ, tEnd_] :=
     (* Above tEnd the solution at tEnd is used instead of extrapolating. Only the argument of the running is capped, the matching logs keep the true \[Mu]. *)
     Association[# -> (# @@ {Min[Log10[10^3 Symbol[SymbolName[\[Mu]]]], tEnd]} /. sol) & /@ Keys[initAssoc]]
   ]
+(* Private. Leading-log solution of the SM RGEs, limited to 1 loop and following DsixTools (RGEsMethod==2 in src/tools.m):
+     c(t) = c(tStart) + \[Beta]c(tStart)*(t-tStart), with t=Log10[\[Mu]/GeV].
+   The 1-loop beta functions are taken from RGEsSMt, which already contain the factor Log[10]/(16 Pi^2), and evaluated with the initial values.
+   Powers of the couplings are not expanded in logs. Same arguments and output as runSMCouplings. *)
+runSMCouplingsLL[initAssoc_Association, tStart_?NumericQ, tEnd_] :=
+  Module[{init, betas, tMu},
+    init  = N[initAssoc];
+    betas = Association[Cases[RGEsSMt /. ToLoopOrder[1], Equal[Derivative[1][par_][t], rhs_] :> (par -> rhs)]] /. KeyValueMap[(#1[t] -> #2) &, init];
+    (* As in runSMCouplings, above tEnd the solution at tEnd is used. *)
+    tMu   = Min[Log10[10^3 Symbol[SymbolName[\[Mu]]]], tEnd];
+    Association[# -> init[#] + N[betas[#]]*(tMu - N[tStart]) & /@ Keys[initAssoc]]
+  ]
 smCoupsAtMatchingMu:=
-With[{sol = runSMCouplings[
+With[{sol = If[$integLevelSMRGE==="leadinglog", runSMCouplingsLL, runSMCouplings][
             <|g ->Subscript[g2, SM],  (* example: derive from mSM inputs *)
               gp -> Subscript[g1, SM],
               gs -> Subscript[g3, SM],
