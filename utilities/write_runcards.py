@@ -8,6 +8,9 @@ here = pathlib.Path(__file__).parent
 
 MAX_VALUE = 100
 MIN_VALUE = -100
+# Lower bound of a UV coupling that appears with negative powers: it can't be
+# scanned through 0. Same value as $minNegPowerCoupling in match2fit.wl.
+MIN_VALUE_NEG_POWERS = 0.001
 
 
 def load_base(collider) -> dict:
@@ -52,14 +55,53 @@ def parse_UV_coeffs(model_dict: dict) -> dict:
                 if not is_non_zero:
                     new_addend[c] = pair
             if new_addend != {}:
-                new_constrain.append(new_addend)
+                new_constrain.append(_drop_zero_powers(new_addend))
 
         coeff_dict[f"O{coeff[1:]}"] = {
             "constrain": new_constrain,
             "min": -MAX_VALUE,
             "max": MAX_VALUE,
         }
+
+    # couplings with negative powers can't cross 0: restrict them to positive values
+    powers = {c: set() for c in free_dofs}
+    for vals in coeff_dict.values():
+        for addend in vals.get("constrain", []):
+            for c, pair in addend.items():
+                if c in powers:
+                    powers[c].add(pair[1])
+    for c, pw in powers.items():
+        if pw and min(pw) < 0:
+            coeff_dict[c]["min"] = MIN_VALUE_NEG_POWERS
+            msg = (
+                f"WARNING: the UV coupling {c} appears with negative powers, so its prior "
+                f"range is restricted to [{MIN_VALUE_NEG_POWERS}, {MAX_VALUE}]."
+            )
+            if any(p % 2 for p in pw):
+                msg += " Some of its powers are odd, so its negative values are not covered by the fit."
+            print(msg)
     return coeff_dict
+
+
+def _drop_zero_powers(addend: dict) -> dict:
+    """Keep in a term only the couplings that appear in it.
+
+    match2fit writes every coupling in each term of the Universal cards, the first
+    one carrying the numerical coefficient even when its power is 0. SMEFiT
+    single-parameter fits keep a term only if the fitted coupling is one of its
+    keys, so a coupling at power 0 is removed and its coefficient moved to a
+    coupling that appears. A constant term keeps its single entry.
+    """
+    present = [c for c, pair in addend.items() if pair[1] != 0]
+    if not present or len(present) == len(addend):
+        return addend
+    factor = 1
+    for c, pair in addend.items():
+        if pair[1] == 0:
+            factor *= pair[0]
+    new = {c: list(addend[c]) for c in present}
+    new[present[0]][0] = new[present[0]][0] * factor
+    return new
 
 
 def dump_runcard(
