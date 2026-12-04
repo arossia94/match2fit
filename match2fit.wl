@@ -23,21 +23,24 @@ and masses of the UV model and returns a list with them.";
 matchResToUVscanCard::usage = "matchResToUVscanCard[matchResFile,mass,looporder,OptionalArguments] reads the file matchResFile and
 prints the run card for a fit on the UV couplings and the card that defines the corresponding UV invariants. It also takes mandatorily a value for the mass of the UV particles which is applied only 
 when producing the run cards. The looporder argument indicates at which loop level the results must be read. It is inconsequential if the source file contains tree-level results only. The OptionalArguments 
-are \"UVFlavourAssumption\", \"Collection\" and \"Model\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\"}.";
+are \"UVFlavourAssumption\", \"Collection\" and \"Model\". An example of how to set them, using their default values is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\",\"Model\"->\"UserModel\"}.
+For models with several heavy particles, mass can be a list with one value per particle; a shorter list is padded with its last value, and a single value applies to all of them. When some of these values are equal,
+terms such as 1/(M1^2-M2^2) or Log[M1^2/M2^2]/(M1^2-M2^2) would give 0/0, so the limit of equal masses is taken automatically for the WCs that need it, with the UV couplings kept symbolic. The option \"DegenerateMasses\" (\"False\" by default) is kept for compatibility: equal masses are detected whatever its value.";
 matchResToMasScanCard::usage = "matchResToMasScanCard[matchResFile,UVcoup,looplevel,OptionalArguments] takes the matching results in matchResFile at looplevel order and prints the card required to run a \[Chi]^2 scan as a function of the heavy mass of the model with SMEFiT.
 The optional arguments are \"UVFlavourAssumption\", \"Collection\", \"Model\", \"DegenerateMasses\" (\"True\" by default since mass scans are intended to be along a single mass), \"OutputFormat\" (\"Universal\" by default).
-The SM RGE running is always switched off for mass-scan cards, whatever the setting of setSMRGELoop and setSMRGEintegration. The card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot change with the scanned mass. The global setting is not changed.";
+The SM RGE running is always switched off for mass-scan cards, whatever the setting of setSMRGELoop and setSMRGEintegration. The card writes each WC as a polynomial in the inverse mass with fixed numbers, so the SM parameters cannot change with the scanned mass. The global setting is not changed.
+All the heavy masses are set to the scanned mass. For models with several heavy particles, the WCs that would then be 0/0 (terms such as 1/(M1^2-M2^2)) are replaced by their limit of equal masses.";
 flavourSymChecker::usage = "flavourSymChecker[matchResFile, OptionalArguments] reads the file matchResFile and checks if the matching result fulfils the SMEFiT flavour symmetry. If not, it indicates the first dimension-6 WC for which it found a symmetry violation.
 The optional argument is \"UVFlavourAssumption\", through which one can impose restrictions on the UV couplings and SM yukawas that might lead to a fulfilment of the flavour symmetry. It treats the SM yukawas symbolically with the notation used in the matchResFile."
 flavourSolver::usage = "flavourSolver[matchResFile, OptionalArguments] reads the file matchResFile and solves for the UV couplings and SM yukawas such that the WCs fulfill the SMEFiT flavour symmetry. It returns all the possible solutions it finds. 
 The optional argument is \"UVFlavourAssumption\", through which one can impose restrictions on the UV couplings and SM yukawas that might lead to simpler and fewer solutions."
 modelToUVscanCard::usage = "modelToUVscanCard[directory,model,mass,looporder,OptionalArguments] reads the file directory\\model.fr (usually the input directory already contains
 the \), runs MMEFT to add that model to the SM and match it onto SMEFT at looporder level, reads the results and prints the run card for a fit on the UV couplings and the card that defines the corresponding UV invariants.
-It also takes mandatorily a value for the mass of the UV particles which is applied only when producing the run cards. The OptionalArguments are \"UVFlavourAssumption\" and \"Collection\". 
+It also takes mandatorily a value for the mass of the UV particles which is applied only when producing the run cards. As in matchResToUVscanCard, equal masses are handled by taking the limit of equal masses. The OptionalArguments are \"UVFlavourAssumption\" and \"Collection\". 
 An example of how to set them, using their default value is, {\"UVFlavourAssumption\"->{},\"Collection\"->\"UserCollection\"}.";
 modelToMasScanCard::usage = "modelToMasScanCard[directory,model,UVcoup,looporder,OptionalArguments] reads the file directory\\model.fr (usually the input directory already contains
 the \), runs MMEFT to add that model to the SM and match it onto SMEFT at looporder level, reads the results and prints a mass scan card by executing matchResToMasScanCard. All the UV couplings that do not vanish after applying the UVFlavourAssumptions (optional argument)
-are set to the numerical value UVcoup. Other optional arguments are \"Collection\", \"OutputFormat\" (\"Universal\" by default), \"DegenerateMasses\" (\"True\" by default since mass scans are usually along a single mass) and \"QGRAFPath\". As in matchResToMasScanCard, the SM RGE running is always switched off for mass-scan cards."
+are set to the numerical value UVcoup. Other optional arguments are \"Collection\", \"OutputFormat\" (\"Universal\" by default), \"DegenerateMasses\" (\"True\" by default since mass scans are usually along a single mass) and \"QGRAFPath\". As in matchResToMasScanCard, the SM RGE running is always switched off for mass-scan cards and, for models with several heavy particles, the limit of equal masses is taken."
 dictionaryToPrint::usage = "TEST ONLY"
 printNameWCs::usage= "TEST ONLY"
 replaceSMparamsMatchMakerEFT::usage="TEST ONLY"
@@ -237,6 +240,66 @@ ret=Select[list,(StringSplit[StringCases[#,pattern],limiters][[1,1]]!="0"&&Strin
 ];
 ret
 ];
+(*/// Degenerate masses. The matching results of models with several heavy particles contain terms such as 1/(M1^2-M2^2) or Log[M1^2/M2^2]/(M1^2-M2^2).
+They are 0/0 when two masses take the same value, although the WC itself has a finite limit there. The functions below take that limit.
+Each mass equal to an earlier one is shifted, M_k -> M + $degenerateMassOffset[k]*eps, with k the position of the mass within its group of equal masses (k=1 is not shifted),
+and only the eps^0 term of the Laurent series in eps is kept. Masses that do not coincide with another one are not shifted, and the matching scale is never shifted.
+Only the WCs that are singular after a direct substitution are touched: the other WCs, and every result without equal masses, are unchanged. ///*)
+$degenerateMassOffset=(#-1)&;
+(*/// True if a direct substitution left 0/0 or 1/0 in expr. ///*)
+degenerateMassSingularQ[expr_]:=!FreeQ[expr,Indeterminate|_DirectedInfinity];
+(*/// Rules M_j -> value + offset*eps. Masses are grouped by numerical (or symbolic) equality, and all members of a group take the value of its first member.
+Machine-number masses are made exact, so that the cancellation of the poles in eps is exact. ///*)
+degenerateMassShifts[massRules_List,eps_]:=Module[{vals,groups},
+vals=If[InexactNumberQ[#],Rationalize[#,0],#]&/@massRules[[;;,2]];
+groups=Gather[Range[Length[vals]],TrueQ[vals[[#1]]==vals[[#2]]]&];
+Flatten[Table[MapIndexed[(massRules[[#1,1]]->vals[[g[[1]]]]+$degenerateMassOffset[#2[[1]]]*eps)&,g],{g,groups}]]];
+(*/// True if a pole coefficient of the Laurent series vanishes: exactly for exact input, up to rounding (relative to the finite part) for machine numbers. ///*)
+degenerateMassPoleZeroQ[pole_,finite_]:=Module[{vars,pt},
+If[pole===0||pole===0.,Return[True]];
+If[Precision[pole]===Infinity,Return[TrueQ[PossibleZeroQ[pole]]]];
+vars=Variables[{pole,finite}];
+pt=BlockRandom[SeedRandom[1];Thread[vars->RandomReal[{1,2},Length[vars]]]];
+TrueQ[Abs[N[pole/.pt]]<=10^-10*Max[Abs[N[finite/.pt]],1]]];
+(*/// eps -> 0 limit of expr, from the eps^0 coefficient of its Laurent series (never Normal[...]/.eps->0, which keeps rounding residues such as 10^-19/eps^3).
+Returns {limit, True} if the limit exists, {eps^0 coefficient, False} if a pole does not cancel. ///*)
+degenerateMassEpsLimit[expr_,eps_]:=Module[{ser,coeffs,expos,res,poles},
+ser=Series[expr,{eps,0,0}];
+If[Head[ser]=!=SeriesData,Return[{ser/.eps->0,True}]];
+coeffs=ser[[3]];
+expos=(ser[[4]]+Range[0,Length[coeffs]-1])/ser[[6]];
+res=Total[Pick[coeffs,expos,0]];
+poles=Pick[coeffs,Negative/@expos];
+If[!FreeQ[res,eps]||degenerateMassSingularQ[res],
+(*/// Fallback, not expected to be needed. ///*)
+res=Limit[expr,eps->0];poles={}];
+{Expand[res],FreeQ[res,eps]&&!degenerateMassSingularQ[res]&&AllTrue[poles,degenerateMassPoleZeroQ[#,res]&]}];
+(*/// Applies fixedRules and massRules to each element of exprs. For the elements that become singular, because some masses in massRules coincide,
+it takes the limit in which they coincide instead. Returns {substituted exprs, positions where the limit was taken}. names is only used in the messages. ///*)
+degenerateMassLimit[exprs_List,massRules_List,fixedRules_List,names_List]:=Module[{eps,direct,sing,shifts,lims,equalMasses},
+direct=Quiet[exprs/.fixedRules/.massRules,{Power::infy,Infinity::indet}];
+If[DuplicateFreeQ[massRules[[;;,2]],TrueQ[#1==#2]&],Return[{direct,{}}]];
+sing=Flatten[Position[direct,_?degenerateMassSingularQ,{1},Heads->False]];
+If[sing==={},Return[{direct,{}}]];
+shifts=degenerateMassShifts[massRules,eps];
+lims=degenerateMassEpsLimit[exprs[[#]]/.fixedRules/.shifts,eps]&/@sing;
+equalMasses=Select[massRules,Function[r,Count[massRules[[;;,2]],v_/;TrueQ[v==r[[2]]]]>1]][[;;,1]];
+Print["NOTE: the heavy masses "<>ToString[equalMasses]<>" are equal. The limit of equal masses is taken for "<>ToString[Length[sing]]<>" WCs."];
+(*/// A pole that does not cancel means the WC has no limit of equal masses, e.g. with heavy-heavy mass mixing, where the model must be matched in the mass basis.
+The computation is stopped rather than giving a wrong card. ///*)
+If[!AllTrue[lims[[;;,2]],TrueQ],
+Print["ERROR: the WCs "<>ToString[Pick[names[[sing]],lims[[;;,2]],False]]<>" do not have a finite limit when the masses "<>ToString[equalMasses]<>" are equal. This happens e.g. with mixing between heavy particles of equal mass, which must be matched in the mass basis. Use different masses or check the matching result."];
+Abort[]];
+{ReplacePart[direct,Thread[sing->lims[[;;,1]]]],sing}];
+(*/// Used by massHandler and massHandlerCusto with several numerical masses. massReemp holds the rules m_j -> value and \[Mu] -> matching scale.
+\[Mu] is substituted first and is not shifted. Only the WCs that need the limit are replaced, with all the masses and \[Mu] already substituted;
+the others are returned untouched, so dicTotal is returned unchanged when no WC needs the limit. ///*)
+degenerateMassDictionary[dicTotal_,massReemp_]:=Module[{isMu,lims,sing,ret},
+isMu=(SymbolName[#[[1]]]==="\[Mu]")&;
+{lims,sing}=degenerateMassLimit[dicTotal[[;;,2]],Select[massReemp,!isMu[#]&],Select[massReemp,isMu],dicTotal[[;;,1]]];
+ret=dicTotal;
+If[sing=!={},ret[[sing,2]]=lims[[sing]]];
+ret];
 massHandler[matchResFile_,mass_,looplevel_,flaUVassum_]:=Block[{dicTotal,preVarsUV,massString,massInt,massIntList,massReemp,looporderset},
 looporderset=Piecewise[{{0,looplevel==0||looplevel=="Tree"||looplevel=="tree"},{1,looplevel==1||looplevel=="loop"||looplevel=="1loop"}},1];
 If[Length[mass]>1,
@@ -252,6 +315,8 @@ massReemp=Table[Symbol[SymbolName[m]<>ToString[j]]->mass[[j]],{j,1,Length[preVar
 ];
 (*/// \[Mu] is the matching scale. Also needed at tree level when the SM RGEs are on, since the SM parameters are then run up to it. ///*)
 massReemp=Join[massReemp,{Symbol[SymbolName[\[Mu]]]->Min[mass]}];
+(*/// Equal numerical masses (given by the user or from padding the list) are detected automatically, whatever "DegenerateMasses" says, since a direct substitution would give 0/0. ///*)
+dicTotal=degenerateMassDictionary[dicTotal,massReemp];
 ,
 massInt=Piecewise[{{mass[[1]],Length[mass]==1}},mass];
 massString=ToString[massInt];
@@ -261,7 +326,8 @@ massReemp={Symbol[SymbolName[m]]->massInt};
 massReemp=Join[massReemp,{Symbol[SymbolName[\[Mu]]]->massInt}];
 ];
 {dicTotal,massString,massReemp}]
-(*/// New function to be modified and tested. ///*)
+(*/// Mass handler for "DegenerateMasses"->"True". With several masses, the WCs that are 0/0 because some masses are equal are replaced by their limit (see degenerateMassLimit).
+With a single mass, all the heavy masses are set to the same symbol in dictionaryToPrint, which already takes that limit symbolically. ///*)
 massHandlerCusto[matchResFile_,mass_,looplevel_,flaUVassum_]:=Block[{dicTotal,preVarsUV,massString,massInt,massIntList,massReemp,looporderset},
 looporderset=Piecewise[{{0,looplevel==0||looplevel=="Tree"||looplevel=="tree"},{1,looplevel==1||looplevel=="loop"||looplevel=="1loop"}},1];
 If[Length[mass]>1,
@@ -277,6 +343,8 @@ massReemp=Table[Symbol[SymbolName[m]<>ToString[j]]->mass[[j]],{j,1,Length[preVar
 ];
 (*/// \[Mu] is the matching scale. Also needed at tree level when the SM RGEs are on, since the SM parameters are then run up to it. ///*)
 massReemp=Join[massReemp,{Symbol[SymbolName[\[Mu]]]->Min[mass]}];
+(*/// Limit of equal masses for the WCs that need it. ///*)
+dicTotal=degenerateMassDictionary[dicTotal,massReemp];
 (*/// End of section for multiple masses ///*)
 ,
 massInt=Piecewise[{{mass[[1]],Length[mass]==1}},mass];
@@ -1012,7 +1080,13 @@ dictProv=requiredWCsmeftsimBasisNonEval[[2;;-1]]/.(file[[3]]/.reempMMtoWarsaw/.v
 reempLam=reempLamH4[file[[3]]];
 (*/// Same replacement for the Higgs quadratic piece. ///*);
 reempmuh2=reempMuH2[file[[3]]];
-dictProv=Normal[Series[dictProv/.reempUVreal/.reempLam/.reempmuh2/.reempMassDegen,{Symbol[SymbolName[onelooporder]],0,looporderset}]]/.{Symbol[SymbolName[onelooporder]]->looporderset};
+dictProv=dictProv/.reempUVreal/.reempLam/.reempmuh2;
+(*/// With several heavy masses, all of them become m. The WCs that are then 0/0, e.g. through 1/(M1^2-M2^2), are replaced by their limit of equal masses,
+taken with m and \[Mu] symbolic and exact coefficients. With a single heavy mass this is the plain substitution. ///*)
+dictProv=If[Length[uvparams[[1]]]>1,
+Transpose[{dictProv[[;;,1]],degenerateMassLimit[dictProv[[;;,2]],reempMassDegen,{},dictProv[[;;,1]]][[1]]}],
+dictProv/.reempMassDegen];
+dictProv=Normal[Series[dictProv,{Symbol[SymbolName[onelooporder]],0,looporderset}]]/.{Symbol[SymbolName[onelooporder]]->looporderset};
 dictProv=ParallelTable[{dictProv[[i,1]],EinsteinSum[dictProv[[i,2]]]},{i,1,Length[dictProv]},DistributedContexts -> {"match2fit`Private`"}];
 dictProv=dictProv/.ewReemp/.reempSquaredDeltasEinstein/.replaceSMparamsMatchMakerEFT;
 dictProv];
