@@ -1478,7 +1478,7 @@ Print["ERROR: unknown \"OutputFormat\" "<>ToString[InputForm[fmt]]<>". The allow
 (*/// Directory of the package, captured at load time. The default base runcard of the SMEFiTv2 cards is utilities/base_runcard_FCCee_v2.yaml in it. ///*)
 $m2fPackageDir=DirectoryName[$InputFileName];
 (**)
-(*/// PHYSICS DEFAULTS OF THE "SMEFiTv2" CARDS, all in one place. They are not confirmed yet: check them before using the cards for physics.
+(*/// PHYSICS DEFAULTS OF THE "SMEFiTv2" CARDS, all in one place (confirmed 2026-12-04).
 The data block (dataset list and orders, use_quad, use_t0, use_theory_covmat, theory_cov, external chi2) is not here: it is copied from the base runcard, utilities/base_runcard_FCCee_v2.yaml unless the option "SMEFiTBaseRuncard" says otherwise.
 The prior ranges of the UV couplings come from uvCouplingPriors, as in the "SMEFiT" cards: [-100,100], or [$minNegPowerCoupling,100] for a coupling with negative powers. ///*)
 $smefitV2Defaults=<|
