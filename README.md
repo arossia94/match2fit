@@ -12,6 +12,7 @@ The User's Manual is included as a PDF file. Alternatively, a continuously evolv
 See the User's Manual and the PackageTester notebook for usage examples.
 
 The runcards can be parsed into the SMEFiT format with [this script](https://github.com/LHCfitNikhef/smefit_release/blob/FCC_Feas_Rep/runcards/uv_models/write_runcards.py).
+The Universal dictionaries can be converted into the SMEFiT and SMEFiTv2 run cards that match2fit writes, without Mathematica, with `utilities/convert_runcards.py` (see [utilities/README.md](utilities/README.md)).
 
 Examples of the usage of this package can be found in the following scientific publications:
 - J. ter Hoeve, A. N. Rossia, et al, "The Automation of SMEFT-Assisted Constraints on UV-Complete Models" [arXiv:2309.04523, JHEP 01 (2024) 179](https://inspirehep.net/literature/2696156)

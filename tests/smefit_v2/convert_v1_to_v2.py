@@ -25,16 +25,21 @@ a = ap.parse_args()
 old = yaml.safe_load(open(a.old))
 model = M.model_from_old_card(old)
 fname = os.path.basename(a.old)
-loop = a.loop or ("1Loop" if "_1Loop" in fname else "Tree")
+# the loop label ends the file name; "_1Loop" alone would also match the collection 1LoopMatching
+loop = a.loop or ("1Loop" if fname.endswith("_1Loop.yaml") else "Tree")
 mass = a.mass
 if mass is None and model["kind"] == "uv":
     mm = re.search(r"_Mass_([0-9.]+)_", fname)
     mass = mm.group(1) if mm else None
+uvcoup = None
 if model["kind"] == "uv":
     init = float(old["rge"]["init_scale"]) if old.get("rge") else 1e3 * float(mass)
 else:
     init = 1000.0
+    # the old mass-scan card names the value of the UV couplings only in its file name
+    mu = re.search(r"_UVcoup_(.+)_(?:Tree|1Loop)\.yaml$", fname)
+    uvcoup = mu.group(1) if mu else None
 base = M.strip_base_comments(open(a.base).read())
-txt = M.full_card_text(model, base, init, mass=mass, loop=loop, warn=lambda s: print(s, file=sys.stderr))
+txt = M.full_card_text(model, base, init, mass=mass, loop=loop, warn=lambda s: print(s, file=sys.stderr), uvcoup=uvcoup)
 open(a.new, "w").write(txt)
 print(f"{a.new}: kind={model['kind']} params={model['params']} WCs={len(model['wcs'])}")

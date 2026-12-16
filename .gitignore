@@ -3,3 +3,6 @@ sample_model/w1.fr
 sample_model/w1.fr
 sample_model/w1.fr
 .claude/
+# Python bytecode of the utilities and tests
+__pycache__/
+*.pyc

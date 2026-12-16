@@ -1,9 +1,13 @@
 """New-SMEFiT counterpart of utilities/write_runcards.py.
 
-Turns a match2fit Universal dictionary (out_UV_dict_*.yaml, or the mass-scan
-out_UV_MasScan_dict_*.yaml) into a full new-SMEFiT runcard, the same card that
-match2fit writes with "OutputFormat" -> "SMEFiTv2", taking the data block
-(paths, covmat flags, datasets, external_chi2) from a base runcard.
+Turns one match2fit Universal dictionary (out_UV_dict_*.yaml, or the mass-scan
+out_UV_MasScan_dict_*.yaml) into the new-SMEFiT runcard that match2fit writes
+with "OutputFormat" -> "SMEFiTv2", taking the data block (paths, covmat flags,
+datasets, external_chi2) from a base runcard.
+
+This is the one-file form of utilities/convert_runcards.py -f SMEFiTv2, which
+also converts whole directories, writes the old-SMEFiT cards and the InvarsFit
+files, and names the cards as match2fit does.
 
 Differences from write_runcards.py (old SMEFiT):
   * coefficients use {free, prior, baseline_value} / {free: false, value} /
@@ -22,14 +26,14 @@ The base runcard defaults to base_runcard_FCCee_v2.yaml next to this script.
 """
 import argparse
 import os
-import re
 import sys
-
-import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import m2f_v1 as V1  # noqa: E402
 import m2f_v2 as M  # noqa: E402
+from convert_runcards import _replace_actions  # noqa: E402
+from m2f_universal import UniversalFormatError, read_universal  # noqa: E402
 
 
 def main(argv=None):
@@ -43,29 +47,22 @@ def main(argv=None):
     ap.add_argument("--action", default=None, help="replace the default action (run_ultranest_fit / mass_scan_table)")
     a = ap.parse_args(argv)
 
-    with open(a.dict, encoding="utf-8") as f:
-        d = yaml.safe_load(f)
-    model = M.model_from_universal_dict(d)
-    fname = os.path.basename(a.dict)
-    loop = "1Loop" if "_1Loop" in fname else "Tree"
+    try:
+        card = read_universal(a.dict)
+    except UniversalFormatError as e:
+        sys.exit(f"ERROR: {e}")
     with open(a.base, encoding="utf-8") as f:
-        base = M.strip_base_comments(f.read())
-    base = re.sub(r"(?m)^use_quad:.*$", f"use_quad: {'true' if a.eft_order == 'HO' else 'false'}", base)
-    if model["kind"] == "uv":
-        m = model["mass"]
-        # m is a number, or a list for several masses (older dictionaries wrote
-        # "m : {3., 4.5, 2.5}", which YAML reads as a mapping with those keys).
-        masses = [float(x) for x in (m.keys() if isinstance(m, dict) else (m if isinstance(m, list) else [m]))]
-        init = 1e3 * min(masses)
-        mass_label = ", ".join(map(str, masses)) if isinstance(m, (dict, list)) else m
-    else:
-        init, mass_label = 1000.0, None
-    txt = M.full_card_text(model, base, init, mass=mass_label, loop=loop, warn=lambda s: print(s, file=sys.stderr))
+        base = V1.set_use_quad(M.strip_base_comments(f.read()), a.eft_order == "HO")
+    try:
+        txt = M.card_text_from_universal(card, base, warn=lambda s: print(s, file=sys.stderr),
+                                         extra_comments=[f"Converted from {os.path.basename(a.dict)} by utilities/write_runcards_v2.py"])
+    except ValueError as e:
+        sys.exit(f"ERROR: {a.dict}: {e}")
     if a.action:
-        txt = re.sub(r"(?ms)^actions_:\n(  - .*\n)+", f"actions_:\n  - {a.action}\n", txt)
-    with open(a.out, "w", encoding="utf-8") as f:
+        txt = _replace_actions(txt, a.action)
+    with open(a.out, "w", encoding="utf-8", newline="\n") as f:
         f.write(txt)
-    print(f"{a.out}: kind={model['kind']} params={model['params']}")
+    print(f"{a.out}: kind={card.kind} params={card.params}")
 
 
 if __name__ == "__main__":
